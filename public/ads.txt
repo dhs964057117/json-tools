@@ -1,4 +1,2 @@
-# Google AdSense ads.txt 文件
-# 请将下面的 pub-0000000000000000 替换为您在 Google AdSense 后台获取的个人发布商 ID (注意去掉 ca- 前缀)
-# 格式规范: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
-google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# Google AdSense ads.txt
+google.com, pub-1351402912518551, DIRECT, f08c47fec0942fa0

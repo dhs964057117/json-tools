@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  // Cloudflare Pages 生产部署域名
-  site: 'https://json-tools-49k.pages.dev',
+  // 生产环境正式自定义域名
+  site: 'https://json.suanss.com',
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()]

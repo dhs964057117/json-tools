@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://json-tools-49k.pages.dev/sitemap-index.xml
+Sitemap: https://json.suanss.com/sitemap-index.xml
