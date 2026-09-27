@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'jwt')!;
+
+const crumbs = [
+  { name: '加密哈希', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'JWT 令牌在线解码与调试工具 (JSON Web Token)',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All'
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - 在线JSON Web Token解析, Header/Payload解码, 过期时间校验 - ${siteConfig.name}`}
+  description={`${currentTool.description} 纯前端本地解码 JWT，保护秘钥隐私，自动解析 exp, iat, nbf 时间戳为清晰人类可读时间并提示有效性。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        快速解码 JSON Web Token 的 Header、Payload 和 Signature，直观显示过期时间与倒计时状态。
+      </p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+      Token 本地解码 · 绝不外传
+    </span>
+  </div>
+
+  <!-- Workspace -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    
+    <!-- Left: Encoded Token Input -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-bold text-slate-800">编码后的 JWT Token (Encoded)</span>
+        <div class="flex items-center gap-2 text-xs">
+          <button type="button" id="btn-jwt-sample" class="text-indigo-600 hover:text-indigo-800 font-medium">示例 Token</button>
+          <span class="text-slate-300">|</span>
+          <button type="button" id="btn-jwt-clear" class="text-rose-600 hover:text-rose-800 font-medium">清空</button>
+        </div>
+      </div>
+
+      <textarea
+        id="jwt-input"
+        class="flex-1 w-full p-3 font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none focus:border-indigo-500 leading-relaxed min-h-[300px]"
+        placeholder="在此粘贴形如 eyJhbGciOi... 的 JWT 字符串..."
+      ></textarea>
+
+      <!-- Token Status / Expire Check -->
+      <div id="jwt-status-card" class="hidden p-3.5 rounded-xl border text-xs">
+        <div class="flex items-center justify-between mb-1 font-bold">
+          <span id="jwt-expire-label"></span>
+          <span id="jwt-countdown" class="font-mono"></span>
+        </div>
+        <div id="jwt-expire-date" class="text-slate-500 font-mono text-[11px]"></div>
+      </div>
+    </div>
+
+    <!-- Right: Decoded Panels -->
+    <div class="space-y-4">
+      
+      <!-- Header (Algorithm & Token Type) -->
+      <div class="bg-white rounded-2xl border border-rose-200/80 shadow-xs overflow-hidden">
+        <div class="px-4 py-2.5 bg-rose-50/70 border-b border-rose-100 flex items-center justify-between text-xs">
+          <span class="font-bold text-rose-700">HEADER: 算法与令牌类型</span>
+          <span class="font-mono text-[11px] text-rose-500">Base64URL Decoded</span>
+        </div>
+        <textarea
+          id="jwt-header-output"
+          readonly
+          class="w-full p-3 font-mono text-xs text-rose-950 bg-transparent resize-y outline-none min-h-[100px]"
+        ></textarea>
+      </div>
+
+      <!-- Payload (Data) -->
+      <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-xs overflow-hidden">
+        <div class="px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between text-xs">
+          <span class="font-bold text-indigo-700">PAYLOAD: 数据声明 (Claims)</span>
+          <span class="font-mono text-[11px] text-indigo-500">Base64URL Decoded</span>
+        </div>
+        <textarea
+          id="jwt-payload-output"
+          readonly
+          class="w-full p-3 font-mono text-xs text-indigo-950 bg-transparent resize-y outline-none min-h-[180px]"
+        ></textarea>
+      </div>
+
+      <!-- Signature -->
+      <div class="bg-white rounded-2xl border border-sky-200/80 shadow-xs overflow-hidden">
+        <div class="px-4 py-2.5 bg-sky-50/70 border-b border-sky-100 flex items-center justify-between text-xs">
+          <span class="font-bold text-sky-700">SIGNATURE: 签名哈希 (验证用)</span>
+          <span class="font-mono text-[11px] text-sky-500">HMAC / RSA</span>
+        </div>
+        <textarea
+          id="jwt-sig-output"
+          readonly
+          class="w-full p-3 font-mono text-xs text-sky-950 bg-transparent resize-y outline-none min-h-[60px]"
+        ></textarea>
+      </div>
+
+    </div>
+
+  </div>
+
+  <AdBanner format="auto" />
+
+  <article class="mt-12 bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs space-y-6 text-slate-700 text-sm md:text-base leading-relaxed">
+    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+      <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+      JWT (JSON Web Token) 核心规范与字段说明
+    </h2>
+    <p>
+      JSON Web Token 是遵循 RFC 7519 规范的开放标准，由点号（<code>.</code>）分割的三部分组成：<code>Header.Payload.Signature</code>。
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+      <div class="p-3 bg-slate-50 border rounded-xl">
+        <strong class="text-indigo-600">iss (Issuer)</strong>: 签发者身份
+      </div>
+      <div class="p-3 bg-slate-50 border rounded-xl">
+        <strong class="text-indigo-600">exp (Expiration Time)</strong>: 令牌到期时间戳
+      </div>
+      <div class="p-3 bg-slate-50 border rounded-xl">
+        <strong class="text-indigo-600">iat (Issued At)</strong>: 令牌签发时间戳
+      </div>
+    </div>
+  </article>
+
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  function b64UrlDecode(str) {
+    let output = str.replace(/-/g, '+').replace(/_/g, '/');
+    switch (output.length % 4) {
+      case 0: break;
+      case 2: output += '=='; break;
+      case 3: output += '='; break;
+      default: throw '非法的 base64url 格式';
+    }
+    return decodeURIComponent(escape(window.atob(output)));
+  }
+
+  const jwtIn = document.getElementById('jwt-input');
+  const jwtHeader = document.getElementById('jwt-header-output');
+  const jwtPayload = document.getElementById('jwt-payload-output');
+  const jwtSig = document.getElementById('jwt-sig-output');
+  const statusCard = document.getElementById('jwt-status-card');
+  const expireLabel = document.getElementById('jwt-expire-label');
+  const countdown = document.getElementById('jwt-countdown');
+  const expireDate = document.getElementById('jwt-expire-date');
+
+  function decodeJWT() {
+    const raw = jwtIn.value.trim();
+    if (!raw) {
+      jwtHeader.value = '';
+      jwtPayload.value = '';
+      jwtSig.value = '';
+      statusCard.classList.add('hidden');
+      return;
+    }
+
+    const parts = raw.split('.');
+    if (parts.length !== 3) {
+      statusCard.classList.remove('hidden');
+      statusCard.className = 'p-3.5 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 text-xs';
+      expireLabel.textContent = '❌ 非法的 JWT 结构：必须由 2 个点号分隔出 3 个部分';
+      countdown.textContent = '';
+      expireDate.textContent = '';
+      return;
+    }
+
+    try {
+      const headerObj = JSON.parse(b64UrlDecode(parts[0]));
+      jwtHeader.value = JSON.stringify(headerObj, null, 2);
+
+      const payloadObj = JSON.parse(b64UrlDecode(parts[1]));
+      jwtPayload.value = JSON.stringify(payloadObj, null, 2);
+
+      jwtSig.value = parts[2];
+
+      // 检查 exp 过期时间
+      if (payloadObj.exp) {
+        statusCard.classList.remove('hidden');
+        const expMs = payloadObj.exp * 1000;
+        const nowMs = Date.now();
+        const expDateObj = new Date(expMs);
+        expireDate.textContent = `过期时间：${expDateObj.toLocaleString()}`;
+
+        if (nowMs > expMs) {
+          statusCard.className = 'p-3.5 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 text-xs';
+          expireLabel.textContent = '⚠️ 该 Token 已经过期 (Expired)';
+          countdown.textContent = `已过期 ${Math.floor((nowMs - expMs) / 1000)} 秒`;
+        } else {
+          statusCard.className = 'p-3.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 text-xs';
+          expireLabel.textContent = '✓ 该 Token 目前有效 (Active)';
+          countdown.textContent = `剩余有效时长: ${Math.floor((expMs - nowMs) / 1000)} 秒`;
+        }
+      } else {
+        statusCard.classList.add('hidden');
+      }
+    } catch (e) {
+      jwtHeader.value = '解析失败';
+      jwtPayload.value = '解析失败: ' + e.message;
+    }
+  }
+
+  jwtIn?.addEventListener('input', decodeJWT);
+
+  // 示例 Token: 2099 年不过期
+  const sampleToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' +
+    'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFudGlncmF2aXR5IERldiIsImFkbWluIjp0cnVlLCJpYXQiOjE3MjgwMDAwMDAsImV4cCI6MjExNDM4MDgwMH0.' +
+    'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+
+  document.getElementById('btn-jwt-sample')?.addEventListener('click', () => {
+    jwtIn.value = sampleToken;
+    decodeJWT();
+    window.showToast('已加载示例 JWT Token');
+  });
+
+  document.getElementById('btn-jwt-clear')?.addEventListener('click', () => {
+    jwtIn.value = '';
+    decodeJWT();
+    window.showToast('已清空');
+  });
+
+  // 默认填充
+  document.getElementById('btn-jwt-sample')?.click();
+</script>

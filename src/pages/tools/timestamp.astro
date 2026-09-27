@@ -1,0 +1,331 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'timestamp')!;
+
+const crumbs = [
+  { name: '研发运维', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Unix 时间戳转换工具 (毫秒 / 秒互转)',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All'
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - Unix时间戳与北京时间双向转换, 实时时钟 - ${siteConfig.name}`}
+  description={`${currentTool.description} 秒与毫秒时间戳转换、当前时间秒表实时跳动、常用相对时间快捷计算。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        Unix 时间戳 (10位秒 / 13位毫秒) 与北京时间 (GMT+8)、UTC 时间、ISO 8601 格式双向互转。
+      </p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium text-xs flex items-center gap-1">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      系统时钟同步运行中
+    </span>
+  </div>
+
+  <!-- Realtime Clock Widget -->
+  <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-6 shadow-md mb-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="text-xs text-indigo-300 font-medium">当前时间 (北京时间 GMT+8)</div>
+        <div id="live-time-str" class="text-2xl sm:text-3xl font-mono font-bold mt-1 tracking-tight text-white">
+          ----/--/-- --:--:--
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs font-mono">
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <div class="text-indigo-200 text-[10px] mb-0.5">秒级时间戳 (10位)</div>
+          <div class="flex items-center gap-2">
+            <span id="live-ts-sec" class="text-lg font-bold text-amber-400">----------</span>
+            <button type="button" id="copy-live-sec" class="text-[10px] bg-white/20 hover:bg-white/30 px-1.5 py-0.5 rounded">复制</button>
+          </div>
+        </div>
+
+        <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+          <div class="text-indigo-200 text-[10px] mb-0.5">毫秒级时间戳 (13位)</div>
+          <div class="flex items-center gap-2">
+            <span id="live-ts-ms" class="text-lg font-bold text-emerald-400">-------------</span>
+            <button type="button" id="copy-live-ms" class="text-[10px] bg-white/20 hover:bg-white/30 px-1.5 py-0.5 rounded">复制</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspace Grid: 2 Converters -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    
+    <!-- Converter 1: Timestamp to Date -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-800 flex items-center gap-1.5">
+          <span class="w-2 h-4 bg-indigo-600 rounded-sm"></span>
+          时间戳 &rarr; 北京时间 / 日期
+        </h2>
+        <button type="button" id="btn-fill-curr-ts" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">
+          填入当前
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">输入时间戳</label>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="ts-to-date-input"
+            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono text-slate-800 outline-none focus:border-indigo-500"
+            placeholder="支持 10位 或 13位时间戳..."
+          />
+          <select id="ts-unit-select" class="bg-slate-50 border border-slate-200 rounded-xl px-2 text-xs font-medium text-slate-700">
+            <option value="auto">自动识别</option>
+            <option value="s">秒 (s)</option>
+            <option value="ms">毫秒 (ms)</option>
+          </select>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="btn-conv-to-date"
+        class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors shadow-2xs"
+      >
+        转换成时间
+      </button>
+
+      <!-- Outputs -->
+      <div class="space-y-2.5 pt-2">
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">北京时间 (GMT+8):</span>
+          <span id="res-beijing-date" class="font-mono font-bold text-slate-800 select-all">-</span>
+        </div>
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">UTC 标准时间:</span>
+          <span id="res-utc-date" class="font-mono font-bold text-slate-800 select-all">-</span>
+        </div>
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">ISO 8601:</span>
+          <span id="res-iso-date" class="font-mono text-slate-700 select-all">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Converter 2: Date to Timestamp -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-800 flex items-center gap-1.5">
+          <span class="w-2 h-4 bg-violet-600 rounded-sm"></span>
+          日期时间 &rarr; 时间戳
+        </h2>
+        <button type="button" id="btn-fill-curr-date" class="text-xs text-violet-600 hover:text-violet-800 font-medium">
+          填入当前
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">输入或选择日期时间</label>
+        <input
+          type="text"
+          id="date-to-ts-input"
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono text-slate-800 outline-none focus:border-violet-500"
+          placeholder="格式如: 2026-09-27 18:30:00"
+        />
+      </div>
+
+      <button
+        type="button"
+        id="btn-conv-to-ts"
+        class="w-full py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold transition-colors shadow-2xs"
+      >
+        转换成时间戳
+      </button>
+
+      <!-- Outputs -->
+      <div class="space-y-2.5 pt-2">
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">秒级时间戳 (10位):</span>
+          <span id="res-sec-ts" class="font-mono font-bold text-slate-800 select-all">-</span>
+        </div>
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">毫秒时间戳 (13位):</span>
+          <span id="res-ms-ts" class="font-mono font-bold text-slate-800 select-all">-</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <AdBanner format="auto" />
+
+  <!-- SEO Content Guide -->
+  <article class="mt-12 bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs space-y-6 text-slate-700 text-sm md:text-base leading-relaxed">
+    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+      <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+      Unix 时间戳在主流编程语言中的获取方式
+    </h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs sm:text-sm text-left border-collapse border border-slate-200">
+        <thead class="bg-slate-50 text-slate-800">
+          <tr>
+            <th class="border border-slate-200 p-2.5">编程语言</th>
+            <th class="border border-slate-200 p-2.5">获取 10 位时间戳 (秒)</th>
+            <th class="border border-slate-200 p-2.5">获取 13 位时间戳 (毫秒)</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono divide-y divide-slate-200 text-slate-700">
+          <tr>
+            <td class="border border-slate-200 p-2.5 font-sans font-bold">JavaScript</td>
+            <td class="border border-slate-200 p-2.5">Math.floor(Date.now() / 1000)</td>
+            <td class="border border-slate-200 p-2.5">Date.now()</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-200 p-2.5 font-sans font-bold">Python</td>
+            <td class="border border-slate-200 p-2.5">int(time.time())</td>
+            <td class="border border-slate-200 p-2.5">int(time.time() * 1000)</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-200 p-2.5 font-sans font-bold">Go</td>
+            <td class="border border-slate-200 p-2.5">time.Now().Unix()</td>
+            <td class="border border-slate-200 p-2.5">time.Now().UnixMilli()</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-200 p-2.5 font-sans font-bold">Java</td>
+            <td class="border border-slate-200 p-2.5">System.currentTimeMillis() / 1000</td>
+            <td class="border border-slate-200 p-2.5">System.currentTimeMillis()</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-200 p-2.5 font-sans font-bold">PHP</td>
+            <td class="border border-slate-200 p-2.5">time()</td>
+            <td class="border border-slate-200 p-2.5">round(microtime(true) * 1000)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  function pad(n) { return n < 10 ? '0' + n : n; }
+
+  function formatDate(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  // Live Clock
+  const liveTimeEl = document.getElementById('live-time-str');
+  const liveSecEl = document.getElementById('live-ts-sec');
+  const liveMsEl = document.getElementById('live-ts-ms');
+
+  function updateClock() {
+    const now = new Date();
+    liveTimeEl.textContent = formatDate(now);
+    liveSecEl.textContent = Math.floor(now.getTime() / 1000);
+    liveMsEl.textContent = now.getTime();
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  document.getElementById('copy-live-sec')?.addEventListener('click', () => {
+    window.copyToClipboard(liveSecEl.textContent, '已复制当前秒级时间戳！');
+  });
+  document.getElementById('copy-live-ms')?.addEventListener('click', () => {
+    window.copyToClipboard(liveMsEl.textContent, '已复制当前毫秒时间戳！');
+  });
+
+  // Converter 1: Timestamp -> Date
+  const tsInput = document.getElementById('ts-to-date-input');
+  const tsUnit = document.getElementById('ts-unit-select');
+
+  function convertTsToDate() {
+    let raw = tsInput.value.trim();
+    if (!raw) return;
+    let num = Number(raw);
+    if (isNaN(num)) {
+      window.showToast('请输入合法的时间戳纯数字', true);
+      return;
+    }
+
+    let ms = num;
+    const unit = tsUnit.value;
+    if (unit === 's' || (unit === 'auto' && raw.length <= 11)) {
+      ms = num * 1000;
+    }
+
+    const d = new Date(ms);
+    if (isNaN(d.getTime())) {
+      window.showToast('无法解析此时间戳范围', true);
+      return;
+    }
+
+    document.getElementById('res-beijing-date').textContent = formatDate(d);
+    document.getElementById('res-utc-date').textContent = d.toUTCString();
+    document.getElementById('res-iso-date').textContent = d.toISOString();
+    window.showToast('时间戳转换成功！');
+  }
+
+  document.getElementById('btn-conv-to-date')?.addEventListener('click', convertTsToDate);
+  document.getElementById('btn-fill-curr-ts')?.addEventListener('click', () => {
+    tsInput.value = Math.floor(Date.now() / 1000);
+    convertTsToDate();
+  });
+
+  // Converter 2: Date -> Timestamp
+  const dateInput = document.getElementById('date-to-ts-input');
+
+  function convertDateToTs() {
+    let raw = dateInput.value.trim();
+    if (!raw) return;
+    const d = new Date(raw.replace(/-/g, '/'));
+    if (isNaN(d.getTime())) {
+      window.showToast('日期时间格式有误，如: 2026-09-27 18:00:00', true);
+      return;
+    }
+
+    const ms = d.getTime();
+    document.getElementById('res-sec-ts').textContent = Math.floor(ms / 1000);
+    document.getElementById('res-ms-ts').textContent = ms;
+    window.showToast('日期转时间戳成功！');
+  }
+
+  document.getElementById('btn-conv-to-ts')?.addEventListener('click', convertDateToTs);
+  document.getElementById('btn-fill-curr-date')?.addEventListener('click', () => {
+    dateInput.value = formatDate(new Date());
+    convertDateToTs();
+  });
+
+  // 初始预填
+  tsInput.value = Math.floor(Date.now() / 1000);
+  convertTsToDate();
+  dateInput.value = formatDate(new Date());
+  convertDateToTs();
+</script>

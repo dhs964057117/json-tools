@@ -1,0 +1,166 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchModal from '../components/SearchModal.astro';
+import { siteConfig } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string[];
+  canonical?: string;
+  type?: 'website' | 'article';
+  schema?: object;
+}
+
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  keywords = siteConfig.keywords,
+  canonical,
+  type = 'website',
+  schema,
+} = Astro.props;
+
+const canonicalUrl = canonical 
+  ? new URL(canonical, siteConfig.url).href
+  : new URL(Astro.url.pathname, siteConfig.url).href;
+
+const ogImage = new URL('/og-image.png', siteConfig.url).href;
+
+const baseWebsiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteConfig.name,
+  url: siteConfig.url,
+  description: siteConfig.description,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${siteConfig.url}/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string'
+  }
+};
+---
+
+<!doctype html>
+<html lang="zh-CN" class="h-full bg-slate-50 text-slate-900 antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO Meta Tags -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords.join(', ')} />
+    <meta name="author" content={siteConfig.author} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content={ogImage} />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalUrl} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Google Search Console 站长验证 -->
+    {siteConfig.googleSiteVerification && siteConfig.googleSiteVerification !== 'GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE' && (
+      <meta name="google-site-verification" content={siteConfig.googleSiteVerification} />
+    )}
+
+    <!-- Google AdSense 广告代码自动加载 -->
+    {siteConfig.adsense.enabled && siteConfig.adsense.publisherId && siteConfig.adsense.publisherId !== 'ca-pub-XXXXXXXXXXXXXXXX' && (
+      <script
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteConfig.adsense.publisherId}`}
+        crossorigin="anonymous"
+      ></script>
+    )}
+
+    <!-- JSON-LD 结构化数据 (SEO 核心加分项) -->
+    <script type="application/ld+json" set:html={JSON.stringify(baseWebsiteSchema)} />
+    {schema && (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    )}
+  </head>
+  <body class="flex min-h-full flex-col font-sans selection:bg-indigo-500 selection:text-white">
+    <!-- 头部导航 -->
+    <Header />
+
+    <!-- 页面核心内容 -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <slot />
+    </main>
+
+    <!-- 底部版权与链接 -->
+    <Footer />
+
+    <!-- 全局快捷搜索弹窗 (Ctrl+K / /) -->
+    <SearchModal />
+
+    <!-- 全局复制/通知 Toast -->
+    <div
+      id="global-toast"
+      class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-slate-700"
+    >
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">已成功复制到剪贴板</span>
+    </div>
+
+    <script is:inline>
+      // 全局轻量 Toast 提示函数
+      window.showToast = function (message = '操作成功', isError = false) {
+        const toast = document.getElementById('global-toast');
+        const text = document.getElementById('toast-message');
+        if (!toast || !text) return;
+        text.textContent = message;
+        if (isError) {
+          toast.classList.add('bg-rose-900', 'border-rose-700');
+          toast.classList.remove('bg-slate-900', 'border-slate-700');
+        } else {
+          toast.classList.remove('bg-rose-900', 'border-rose-700');
+          toast.classList.add('bg-slate-900', 'border-slate-700');
+        }
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.add('translate-y-20', 'opacity-0');
+        }, 2200);
+      };
+
+      // 全局一键复制函数
+      window.copyToClipboard = function (text, successMsg = '已复制到剪贴板！') {
+        if (!text) {
+          window.showToast('没有可复制的内容', true);
+          return;
+        }
+        navigator.clipboard.writeText(text).then(() => {
+          window.showToast(successMsg);
+        }).catch(() => {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          window.showToast(successMsg);
+        });
+      };
+    </script>
+  </body>
+</html>

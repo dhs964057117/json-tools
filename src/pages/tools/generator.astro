@@ -1,0 +1,288 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'generator')!;
+
+const crumbs = [
+  { name: '研发运维', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '随机高强度密码与 UUID 批量生成器',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All'
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - 在线强密码生成, UUID v4批量生成 - ${siteConfig.name}`}
+  description={`${currentTool.description} 基于浏览器原生 CSPRNG 加密真随机数，支持自定义密码长度、特殊字符、大写小写，支持 UUID 批量生成。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        基于原生 CSPRNG 硬件随机熵源生成企业级高强度密码与标准 UUID v4，保障绝对安全。
+      </p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+      CSPRNG 加密随机源
+    </span>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    
+    <!-- Tool 1: Password Generator -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2 h-4 bg-indigo-600 rounded-sm"></span>
+          随机安全密码生成器
+        </h2>
+        <span class="text-xs text-slate-400">抗暴力破解</span>
+      </div>
+
+      <!-- Password Output Display -->
+      <div class="relative flex items-center">
+        <input
+          type="text"
+          id="pwd-output"
+          readonly
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 pr-20 font-mono text-base font-bold text-indigo-900 select-all outline-none"
+        />
+        <button
+          type="button"
+          id="btn-copy-pwd"
+          class="absolute right-2 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition-colors"
+        >
+          复制
+        </button>
+      </div>
+
+      <!-- Password Settings -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-slate-700">密码长度：<strong id="pwd-len-val" class="font-mono text-indigo-600 text-sm">16</strong> 位</span>
+          <input type="range" id="pwd-length" min="6" max="64" value="16" class="w-1/2 cursor-pointer accent-indigo-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-700">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="pwd-upper" checked class="rounded text-indigo-600" />
+            <span>包含大写字母 (A-Z)</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="pwd-lower" checked class="rounded text-indigo-600" />
+            <span>包含小写字母 (a-z)</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="pwd-numbers" checked class="rounded text-indigo-600" />
+            <span>包含数字 (0-9)</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="checkbox" id="pwd-symbols" checked class="rounded text-indigo-600" />
+            <span>特殊符号 (!@#$%)</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer col-span-2">
+            <input type="checkbox" id="pwd-no-ambiguous" class="rounded text-indigo-600" />
+            <span>排除易混淆字符 (如 1, l, I, 0, O)</span>
+          </label>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="btn-generate-pwd"
+        class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors shadow-2xs flex items-center justify-center gap-1.5"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        重新生成随机密码
+      </button>
+    </div>
+
+    <!-- Tool 2: UUID Generator -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2 h-4 bg-violet-600 rounded-sm"></span>
+          UUID v4 批量生成器
+        </h2>
+        <span class="text-xs text-slate-400">RFC 4122 标准</span>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-600">批量生成数量:</span>
+          <select id="uuid-count" class="bg-slate-50 border border-slate-200 rounded-lg p-1.5 font-bold text-slate-700 outline-none">
+            <option value="1">1 个</option>
+            <option value="5" selected>5 个</option>
+            <option value="10">10 个</option>
+            <option value="20">20 个</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-1 cursor-pointer text-slate-600">
+            <input type="checkbox" id="uuid-uppercase" class="rounded text-violet-600" />
+            <span>大写</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer text-slate-600">
+            <input type="checkbox" id="uuid-no-hyphen" class="rounded text-violet-600" />
+            <span>无连字符(-)</span>
+          </label>
+        </div>
+      </div>
+
+      <textarea
+        id="uuid-output"
+        readonly
+        class="w-full p-3 font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none leading-relaxed min-h-[160px]"
+      ></textarea>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-generate-uuid"
+          class="flex-1 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold transition-colors shadow-2xs flex items-center justify-center gap-1"
+        >
+          重新生成 UUID
+        </button>
+        <button
+          type="button"
+          id="btn-copy-uuid"
+          class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium transition-colors"
+        >
+          一键复制全部
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <AdBanner format="auto" />
+
+  <article class="mt-12 bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs space-y-6 text-slate-700 text-sm md:text-base leading-relaxed">
+    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+      <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+      真随机数熵源与 UUID 碰撞概率
+    </h2>
+    <p>
+      标准 UUID v4 的有效随机熵为 122 位。这意味着要产生一次重复碰撞，需要每秒生成 10 亿个 UUID 并持续大约 85 年，碰撞的几率可以忽略不计。本站采用现代浏览器原生的 <code>window.crypto.getRandomValues</code> 提供加密级高随机性。
+    </p>
+  </article>
+
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  // Password Generator
+  function generatePassword() {
+    const len = parseInt(document.getElementById('pwd-length').value, 10);
+    const upper = document.getElementById('pwd-upper').checked;
+    const lower = document.getElementById('pwd-lower').checked;
+    const numbers = document.getElementById('pwd-numbers').checked;
+    const symbols = document.getElementById('pwd-symbols').checked;
+    const noAmbiguous = document.getElementById('pwd-no-ambiguous').checked;
+
+    let chars = '';
+    if (upper) chars += 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    if (lower) chars += 'abcdefghijkmnopqrstuvwxyz';
+    if (numbers) chars += '23456789';
+    if (symbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+    if (!noAmbiguous) {
+      if (upper) chars += 'IO';
+      if (lower) chars += 'l';
+      if (numbers) chars += '01';
+    }
+
+    if (!chars) chars = 'abcdefghijklmnopqrstuvwxyz';
+
+    const array = new Uint32Array(len);
+    window.crypto.getRandomValues(array);
+    let pwd = '';
+    for (let i = 0; i < len; i++) {
+      pwd += chars[array[i] % chars.length];
+    }
+    document.getElementById('pwd-output').value = pwd;
+  }
+
+  document.getElementById('pwd-length')?.addEventListener('input', (e) => {
+    document.getElementById('pwd-len-val').textContent = e.target.value;
+    generatePassword();
+  });
+
+  ['pwd-upper', 'pwd-lower', 'pwd-numbers', 'pwd-symbols', 'pwd-no-ambiguous'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', generatePassword);
+  });
+
+  document.getElementById('btn-generate-pwd')?.addEventListener('click', () => {
+    generatePassword();
+    window.showToast('已生成新密码！');
+  });
+
+  document.getElementById('btn-copy-pwd')?.addEventListener('click', () => {
+    window.copyToClipboard(document.getElementById('pwd-output')?.value, '已复制密码！');
+  });
+
+  // UUID Generator
+  function generateUUID() {
+    const count = parseInt(document.getElementById('uuid-count').value, 10);
+    const uppercase = document.getElementById('uuid-uppercase').checked;
+    const noHyphen = document.getElementById('uuid-no-hyphen').checked;
+
+    const list = [];
+    for (let i = 0; i < count; i++) {
+      let u = window.crypto.randomUUID ? window.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+
+      if (noHyphen) u = u.replace(/-/g, '');
+      if (uppercase) u = u.toUpperCase();
+      list.push(u);
+    }
+    document.getElementById('uuid-output').value = list.join('\n');
+  }
+
+  ['uuid-count', 'uuid-uppercase', 'uuid-no-hyphen'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', generateUUID);
+  });
+
+  document.getElementById('btn-generate-uuid')?.addEventListener('click', () => {
+    generateUUID();
+    window.showToast('已生成新 UUID！');
+  });
+
+  document.getElementById('btn-copy-uuid')?.addEventListener('click', () => {
+    window.copyToClipboard(document.getElementById('uuid-output')?.value, '已复制 UUID！');
+  });
+
+  // 初始调用
+  generatePassword();
+  generateUUID();
+</script>

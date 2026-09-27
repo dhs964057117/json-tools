@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { siteConfig } from '../config/site';
+
+const crumbs = [{ name: '服务条款' }];
+---
+
+<BaseLayout
+  title={`服务条款 - ${siteConfig.name}`}
+  description="DevTools 在线工具箱服务使用条款与免责声明。请在访问与使用本站前阅读此条款。"
+  canonical="/terms"
+>
+  <Breadcrumb items={crumbs} />
+
+  <div class="max-w-4xl mx-auto bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs">
+    <div class="border-b border-slate-100 pb-6 mb-8">
+      <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-3 py-1 rounded-full">
+        使用规则
+      </span>
+      <h1 class="text-3xl font-extrabold text-slate-900 mt-3">服务条款 (Terms of Service)</h1>
+      <p class="text-sm text-slate-500 mt-2">最后更新日期：2026年9月</p>
+    </div>
+
+    <article class="prose prose-slate max-w-none text-slate-700 space-y-6 leading-relaxed text-sm md:text-base">
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 mb-3">1. 接受本服务条款</h2>
+        <p>
+          欢迎访问 <strong>{siteConfig.name}</strong>。访问、浏览或使用本站提供的任何在线工具与资源，即表示您已阅读、理解并完全同意受本服务条款的约束。如果您不同意本条款的任何部分，请立即停止使用本站。
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 mb-3">2. 服务的提供与使用许可</h2>
+        <p>
+          本站为全球开发者、程序员、测试工程师和普通网民提供免费的在线工具辅助服务。您可以在遵守相关法律法规的前提下免费使用本站所有工具进行个人或商业开发辅助。
+        </p>
+        <p class="mt-2">
+          您同意不得利用本站实施任何破坏网络安全、恶意扫描、高频爬取攻击或从事违反当地法律法规的行为。
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 mb-3">3. 免责声明与担保排除</h2>
+        <p>
+          本站的所有工具和计算结果均基于“现状 (As Is)”和“现有 (As Available)”原则提供。虽然我们竭尽全力确保各项算法、转换逻辑与代码生成的准确性与可靠性，但我们不对工具输出结果的绝对正确性、可用性、特定用途适用性承担任何明示或暗示的保证。
+        </p>
+        <p class="mt-2 text-slate-500">
+          在任何情况下，因使用或无法使用本站工具而产生的任何直接、间接、偶发、特殊或惩罚性损害（包括但不限于商业利润损失、业务中断、代码编译故障或数据丢失），本站及其开发者均不承担法律责任。
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 mb-3">4. 知识产权与第三方商标</h2>
+        <p>
+          本站的网页设计、前端逻辑代码、图文内容受相关版权法规保护。页面提及的第三方技术名称（如 JSON, Google, Cloudflare, Linux, JWT, Unicode 等）归其各自权利人所有，本站引用仅为技术客观说明。
+        </p>
+      </section>
+    </article>
+  </div>
+</BaseLayout>

@@ -1,0 +1,376 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'base64')!;
+
+const crumbs = [
+  { name: '编码转换', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Base64 在线编解码与图片转换工具',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All'
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - 在线UTF-8文本Base64转换, 图片转DataURI - ${siteConfig.name}`}
+  description={`${currentTool.description} 完美支持中文不乱码，支持 URL Safe Base64，图片一键转 Base64 并在浏览器端实时预览。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Tool Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        支持 UTF-8 文本（中文/Emoji 不乱码）、URL-Safe Base64 编码解码，支持本地图片转 Base64 DataURI 与反向预览。
+      </p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+      100% 浏览器本地运算
+    </span>
+  </div>
+
+  <!-- Tab Toggle: Text Base64 vs Image Base64 -->
+  <div class="flex items-center gap-2 mb-4 border-b border-slate-200 pb-2">
+    <button
+      type="button"
+      id="tab-text"
+      class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 text-white shadow-2xs transition-colors"
+    >
+      📝 文本 Base64 编解码
+    </button>
+    <button
+      type="button"
+      id="tab-image"
+      class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors"
+    >
+      🖼️ 图片 / DataURI 转换
+    </button>
+  </div>
+
+  <!-- Text Base64 Workspace -->
+  <div id="section-text" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-encode"
+          class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-2xs flex items-center gap-1"
+        >
+          Base64 编码 (Encode)
+        </button>
+        <button
+          type="button"
+          id="btn-decode"
+          class="px-3.5 py-1.5 bg-violet-600 hover:bg-violet-700 text-white font-medium rounded-lg transition-colors shadow-2xs flex items-center gap-1"
+        >
+          Base64 解码 (Decode)
+        </button>
+        <label class="flex items-center gap-1 text-slate-600 ml-2 cursor-pointer select-none">
+          <input type="checkbox" id="chk-url-safe" class="rounded text-indigo-600" />
+          <span>URL Safe (替换 +/ 为 -_)</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-sample-b64" class="text-indigo-600 hover:text-indigo-800 font-medium px-2 py-1">
+          示例文本
+        </button>
+        <span class="text-slate-300">|</span>
+        <button type="button" id="btn-clear-b64" class="text-rose-600 hover:text-rose-800 font-medium px-2 py-1">
+          清空
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 min-h-[380px]">
+      <div class="flex flex-col h-full bg-white">
+        <div class="px-4 py-2 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span class="font-semibold text-slate-700">原始文本 (明文)</span>
+          <span id="text-input-stats" class="font-mono text-slate-400">0 字符</span>
+        </div>
+        <textarea
+          id="b64-input"
+          class="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-y outline-none leading-relaxed min-h-[300px]"
+          placeholder="在此输入需要编码为 Base64 的文本，或粘贴 Base64 编码进行解码..."
+        ></textarea>
+      </div>
+
+      <div class="flex flex-col h-full bg-slate-50/40">
+        <div class="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span class="font-semibold text-slate-700">转换结果</span>
+          <button
+            type="button"
+            id="btn-copy-b64"
+            class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded font-medium text-xs flex items-center gap-1"
+          >
+            复制结果
+          </button>
+        </div>
+        <textarea
+          id="b64-output"
+          class="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-y outline-none leading-relaxed min-h-[300px]"
+          readonly
+          placeholder="编码或解码后的结果将在此显示..."
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Base64 Workspace -->
+  <div id="section-image" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      
+      <!-- Upload Box -->
+      <div class="space-y-4">
+        <h3 class="text-sm font-bold text-slate-900">选择图片转换为 Base64 DataURI</h3>
+        <div
+          id="drop-zone"
+          class="border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-2xl p-8 text-center bg-slate-50/50 cursor-pointer transition-colors"
+        >
+          <svg class="w-10 h-10 text-slate-400 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">点击上传图片 或 将图片文件拖曳至此</p>
+          <p class="text-xs text-slate-400 mt-1">支持 PNG, JPG, GIF, WebP, SVG (本地直读不上传)</p>
+          <input type="file" id="file-input" accept="image/*" class="hidden" />
+        </div>
+
+        <div id="img-preview-box" class="hidden p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-4">
+          <img id="img-thumb" src="" alt="预览" class="w-16 h-16 object-contain rounded-lg border bg-white" />
+          <div class="text-xs text-slate-600">
+            <div id="img-name" class="font-bold truncate max-w-xs"></div>
+            <div id="img-size" class="text-slate-400 mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Box -->
+      <div class="flex flex-col space-y-2">
+        <div class="flex items-center justify-between text-xs text-slate-600">
+          <span class="font-bold">Base64 DataURI 字符串</span>
+          <button
+            type="button"
+            id="btn-copy-img-b64"
+            class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded font-medium text-xs flex items-center gap-1"
+          >
+            复制 DataURI
+          </button>
+        </div>
+        <textarea
+          id="img-b64-output"
+          class="flex-1 w-full p-3 font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none min-h-[220px]"
+          placeholder="上传图片后在此生成 data:image/png;base64,... 字符串"
+          readonly
+        ></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <AdBanner format="auto" />
+
+  <!-- SEO Content Guide -->
+  <article class="mt-12 bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs space-y-6 text-slate-700 text-sm md:text-base leading-relaxed">
+    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+      <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+      什么是 Base64 编码？
+    </h2>
+    <p>
+      <strong>Base64</strong> 是一种基于 64 个可打印 ASCII 字符（<code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>+</code>, <code>/</code>）来表示任意二进制数据的编解码算法。它常用于在 HTTP 请求头、JSON 载荷、电子邮件（MIME）或 HTML 行内图片（DataURI）中安全传输二进制数据，避免因通信信道协议对控制字符的过滤而导致的数据损坏。
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+      <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+        <h3 class="font-bold text-slate-800 text-sm mb-1">Standard Base64 与 URL-Safe Base64 的区别</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          标准 Base64 包含 <code>+</code> 和 <code>/</code>，在直接放入 URL 查询参数时会被浏览器自动识别为路径或空格。URL-Safe Base64 将 <code>+</code> 替换为 <code>-</code>，并将 <code>/</code> 替换为 <code>_</code>，同时省略末尾的 <code>=</code> 补位符。
+        </p>
+      </div>
+      <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+        <h3 class="font-bold text-slate-800 text-sm mb-1">网页中嵌入 DataURI 图片的优势</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          将小尺寸图标（如小于 10KB 的 SVG 或 PNG）转换为 Base64 格式直接写入 HTML 或 CSS，可以减少一次额外的 HTTP 网络请求，显著优化首屏加载性能。
+        </p>
+      </div>
+    </div>
+  </article>
+
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  // Tab Switcher
+  const tabText = document.getElementById('tab-text');
+  const tabImage = document.getElementById('tab-image');
+  const secText = document.getElementById('section-text');
+  const secImage = document.getElementById('section-image');
+
+  tabText?.addEventListener('click', () => {
+    tabText.className = 'px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 text-white shadow-2xs transition-colors';
+    tabImage.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors';
+    secText.classList.remove('hidden');
+    secImage.classList.add('hidden');
+  });
+
+  tabImage?.addEventListener('click', () => {
+    tabImage.className = 'px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 text-white shadow-2xs transition-colors';
+    tabText.className = 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors';
+    secImage.classList.remove('hidden');
+    secText.classList.add('hidden');
+  });
+
+  // Text Base64 Logic (UTF-8 safe)
+  const b64Input = document.getElementById('b64-input');
+  const b64Output = document.getElementById('b64-output');
+  const chkUrlSafe = document.getElementById('chk-url-safe');
+  const textStats = document.getElementById('text-input-stats');
+
+  function utf8ToBase64(str, urlSafe = false) {
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode(str);
+    let binary = '';
+    for (let i = 0; i < bytes.byteLength; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    let b64 = window.btoa(binary);
+    if (urlSafe) {
+      b64 = b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    return b64;
+  }
+
+  function base64ToUtf8(b64) {
+    let clean = b64.trim().replace(/-/g, '+').replace(/_/g, '/');
+    while (clean.length % 4 !== 0) {
+      clean += '=';
+    }
+    const binary = window.atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const decoder = new TextDecoder();
+    return decoder.decode(bytes);
+  }
+
+  document.getElementById('btn-encode')?.addEventListener('click', () => {
+    const val = b64Input.value;
+    if (!val) return;
+    try {
+      b64Output.value = utf8ToBase64(val, chkUrlSafe.checked);
+      window.showToast('Base64 编码成功！');
+    } catch (e) {
+      window.showToast('编码失败: ' + e.message, true);
+    }
+  });
+
+  document.getElementById('btn-decode')?.addEventListener('click', () => {
+    const val = b64Input.value;
+    if (!val) return;
+    try {
+      b64Output.value = base64ToUtf8(val);
+      window.showToast('Base64 解码成功！');
+    } catch (e) {
+      window.showToast('解码失败，请输入合法的 Base64 格式', true);
+    }
+  });
+
+  document.getElementById('btn-sample-b64')?.addEventListener('click', () => {
+    b64Input.value = 'DevTools 极客工具箱 - 纯前端、极速、安全无泄露！🎉 Hello World 123';
+    textStats.textContent = `${b64Input.value.length} 字符`;
+    b64Output.value = utf8ToBase64(b64Input.value, chkUrlSafe.checked);
+  });
+
+  document.getElementById('btn-clear-b64')?.addEventListener('click', () => {
+    b64Input.value = '';
+    b64Output.value = '';
+    textStats.textContent = '0 字符';
+    window.showToast('已清空');
+  });
+
+  document.getElementById('btn-copy-b64')?.addEventListener('click', () => {
+    window.copyToClipboard(b64Output.value);
+  });
+
+  b64Input?.addEventListener('input', () => {
+    textStats.textContent = `${b64Input.value.length} 字符`;
+  });
+
+  // Image Upload Logic
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const imgB64Output = document.getElementById('img-b64-output');
+  const imgPreviewBox = document.getElementById('img-preview-box');
+  const imgThumb = document.getElementById('img-thumb');
+  const imgName = document.getElementById('img-name');
+  const imgSize = document.getElementById('img-size');
+
+  dropZone?.addEventListener('click', () => fileInput?.click());
+
+  dropZone?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('border-indigo-600', 'bg-indigo-50/50');
+  });
+
+  dropZone?.addEventListener('dragleave', () => {
+    dropZone.classList.remove('border-indigo-600', 'bg-indigo-50/50');
+  });
+
+  dropZone?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('border-indigo-600', 'bg-indigo-50/50');
+    if (e.dataTransfer?.files?.length) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  fileInput?.addEventListener('change', (e) => {
+    if (e.target?.files?.length) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  function handleFile(file) {
+    if (!file.type.startsWith('image/')) {
+      window.showToast('请上传有效的图片文件', true);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUri = e.target.result;
+      imgB64Output.value = dataUri;
+      imgThumb.src = dataUri;
+      imgName.textContent = file.name;
+      imgSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+      imgPreviewBox.classList.remove('hidden');
+      window.showToast('图片转 Base64 成功！');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('btn-copy-img-b64')?.addEventListener('click', () => {
+    window.copyToClipboard(imgB64Output.value, '已复制图片 DataURI！');
+  });
+</script>

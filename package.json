@@ -1,0 +1,18 @@
+{
+  "name": "dev-tools",
+  "version": "1.0.0",
+  "description": "极速、安全、高效的现代开发者在线工具箱",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && npx wrangler pages deploy dist"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.6.1",
+    "@tailwindcss/vite": "^4.1.18",
+    "astro": "^7.3.5",
+    "tailwindcss": "^4.1.18"
+  }
+}

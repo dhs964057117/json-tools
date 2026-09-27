@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { siteConfig } from '../config/site';
+
+const crumbs = [{ name: '关于本站' }];
+---
+
+<BaseLayout
+  title={`关于本站 - ${siteConfig.name}`}
+  description="了解 DevTools 极客工具箱的创立初衷、核心架构与安全设计理念。为您打造纯本地运算、零延迟、无广告污染的高效开发者利器。"
+  canonical="/about"
+>
+  <Breadcrumb items={crumbs} />
+
+  <div class="max-w-4xl mx-auto bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs">
+    <div class="border-b border-slate-100 pb-6 mb-8">
+      <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-3 py-1 rounded-full">
+        关于我们
+      </span>
+      <h1 class="text-3xl font-extrabold text-slate-900 mt-3">关于 {siteConfig.name}</h1>
+      <p class="text-sm text-slate-500 mt-2">专为提升全球工程师日常开发效率而生的现代化工具箱</p>
+    </div>
+
+    <div class="space-y-8 text-slate-700 leading-relaxed text-sm md:text-base">
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 mb-3">我们的初衷</h2>
+        <p>
+          在日常的软件研发、测试与接口联调工作中，开发人员经常需要频繁地格式化 JSON、解码 Base64、转换时间戳、测试正则表达式以及比对代码差异。然而，许多传统的在线工具站往往存在着网页加载慢、弹窗广告繁杂、甚至可能在后端偷录用户敏感接口 Token 和商业数据等痛点。
+        </p>
+        <p class="mt-3">
+          <strong>{siteConfig.name}</strong> 的诞生正是为了解决这些问题：我们采用现代化的前端架构，将所有工具重构为<strong>完全在浏览器前端本地执行</strong>，兼顾极致的加载速度、清爽的交互界面和 100% 的数据安全性。
+        </p>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
+        <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold mb-3">
+            ⚡
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">极速毫秒级响应</h3>
+          <p class="text-xs text-slate-600 mt-2">基于纯静态生成与 Cloudflare 全球 CDN 边缘网络，随时随地秒级打开。</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold mb-3">
+            🔒
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">绝对数据隐私</h3>
+          <p class="text-xs text-slate-600 mt-2">文本和密钥直接在您本地的 JavaScript 沙箱中计算，永不向服务端发送任何有效载荷。</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-violet-50/60 border border-violet-100">
+          <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold mb-3">
+            ✨
+          </div>
+          <h3 class="font-bold text-slate-900 text-base">现代简洁设计</h3>
+          <p class="text-xs text-slate-600 mt-2">告别臃肿杂乱的旧式界面，提供直观的深色/浅色视觉与一键复制功能。</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-xl font-bold text-slate-900 mb-3">技术架构</h2>
+        <ul class="list-disc pl-6 space-y-2 text-slate-600">
+          <li><strong>框架核心：</strong>Astro 现代化静态网站引擎，保证极致的 SEO 表现与轻量级客户端水合。</li>
+          <li><strong>样式系统：</strong>Tailwind CSS 现代化原子设计。</li>
+          <li><strong>托管部署：</strong>Cloudflare Pages 全球 Anycast 边缘网络，原生自带 HTTPS、DDoS 自动抵御与极速缓存。</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

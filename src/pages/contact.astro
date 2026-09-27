@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { siteConfig } from '../config/site';
+
+const crumbs = [{ name: '联系与反馈' }];
+---
+
+<BaseLayout
+  title={`联系我们 - ${siteConfig.name}`}
+  description="如果您在工具使用中有任何建议、新增功能诉求或发现了 Bug，欢迎随时通过本页面与我们取得联系。"
+  canonical="/contact"
+>
+  <Breadcrumb items={crumbs} />
+
+  <div class="max-w-4xl mx-auto bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs">
+    <div class="border-b border-slate-100 pb-6 mb-8">
+      <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-3 py-1 rounded-full">
+        反馈渠道
+      </span>
+      <h1 class="text-3xl font-extrabold text-slate-900 mt-3">联系与反馈 (Contact Us)</h1>
+      <p class="text-sm text-slate-500 mt-2">感谢您对本站的支持，您的每一条建议都是我们持续迭代的动力！</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-slate-700">
+      <div class="space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 mb-2">欢迎交流以下内容</h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-600">
+            <li>新工具功能建议（您希望增加哪些研发日常用得到的工具）</li>
+            <li>现有工具的计算缺陷或逻辑错误报告（Bug 提交）</li>
+            <li>商业赞助与广告商务合作（Google AdSense / 定向推广）</li>
+            <li>用户体验或移动端适配反馈</li>
+          </ul>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">电子邮箱联系</div>
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span class="font-mono text-sm font-medium text-slate-800">support@yourdomain.com</span>
+            <button
+              type="button"
+              onclick="window.copyToClipboard('support@yourdomain.com', '已复制联系邮箱！')"
+              class="ml-auto text-xs text-indigo-600 hover:text-indigo-800 bg-white px-2 py-1 rounded border border-slate-200"
+            >
+              复制
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">（可在实际部署后将上述邮箱替换为您的真实工作邮箱）</p>
+        </div>
+      </div>
+
+      <!-- Quick Feedback Form -->
+      <div class="bg-indigo-50/40 p-6 rounded-2xl border border-indigo-100 flex flex-col justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base mb-2">快速在线留言</h3>
+          <p class="text-xs text-slate-500 mb-4">无需注册，直接输入您的反馈，支持一键发送邮件客户端。</p>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">反馈类型</label>
+              <select id="fb-type" class="w-full text-xs p-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-indigo-500">
+                <option value="功能建议">💡 新功能需求建议</option>
+                <option value="Bug提交">🐛 工具 Bug 报告</option>
+                <option value="商务合作">💼 商务合作咨询</option>
+                <option value="其他">💬 其他意见反馈</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">留言内容</label>
+              <textarea
+                id="fb-content"
+                rows="4"
+                placeholder="请详细描述您的建议或遇到的问题..."
+                class="w-full text-xs p-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-indigo-500"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="fb-submit"
+          class="mt-4 w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition-colors flex items-center justify-center gap-1.5 shadow-md shadow-indigo-600/20"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+          提交反馈
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  document.getElementById('fb-submit')?.addEventListener('click', () => {
+    const type = document.getElementById('fb-type')?.value;
+    const content = document.getElementById('fb-content')?.value.trim();
+    if (!content) {
+      window.showToast('请先输入反馈内容', true);
+      return;
+    }
+    const subject = encodeURIComponent(`[${type}] 来自 DevTools 工具箱的用户反馈`);
+    const body = encodeURIComponent(content);
+    window.location.href = `mailto:support@yourdomain.com?subject=${subject}&body=${body}`;
+    window.showToast('正在唤起本地邮件客户端...');
+  });
+</script>

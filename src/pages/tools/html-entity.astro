@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'html-entity')!;
+
+const crumbs = [
+  { name: '编码转换', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'HTML 实体字符转义与反转义工具',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All'
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - 在线HTML特殊字符转义, XSS防御字符实体反转义 - ${siteConfig.name}`}
+  description={`${currentTool.description} 在线将 HTML 标签与特殊符号转义为实体字符（防止 XSS 注入），或还原为原始 HTML。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        在线将 HTML 标签特殊符号（如 &lt;, &gt;, &amp;, &quot;）转义为实体代码，或反转义还原。
+      </p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+      前端转义
+    </span>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        id="btn-escape-html"
+        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors"
+      >
+        HTML 转义 (Encode Entities)
+      </button>
+      <button
+        type="button"
+        id="btn-unescape-html"
+        class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors"
+      >
+        实体还原 (Decode Entities)
+      </button>
+      <button
+        type="button"
+        id="btn-sample-html"
+        class="ml-auto text-xs text-indigo-600 hover:text-indigo-800"
+      >
+        示例内容
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">输入内容</label>
+        <textarea
+          id="html-in"
+          class="w-full p-3 font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none min-h-[220px]"
+          placeholder="在此输入 HTML 代码或实体字符串..."
+        ></textarea>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1 text-xs">
+          <label class="font-bold text-slate-700">处理结果</label>
+          <button type="button" id="btn-copy-html-res" class="text-indigo-600 hover:text-indigo-800">
+            复制结果
+          </button>
+        </div>
+        <textarea
+          id="html-out"
+          readonly
+          class="w-full p-3 font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none min-h-[220px]"
+          placeholder="处理结果将在此显示..."
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <AdBanner format="auto" />
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  const htmlIn = document.getElementById('html-in');
+  const htmlOut = document.getElementById('html-out');
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, function(m) {
+      return ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[m];
+    });
+  }
+
+  function unescapeHtml(str) {
+    const doc = new DOMParser().parseFromString(str, 'text/html');
+    return doc.documentElement.textContent || '';
+  }
+
+  document.getElementById('btn-escape-html')?.addEventListener('click', () => {
+    if (!htmlIn.value) return;
+    htmlOut.value = escapeHtml(htmlIn.value);
+    window.showToast('HTML 转义成功！');
+  });
+
+  document.getElementById('btn-unescape-html')?.addEventListener('click', () => {
+    if (!htmlIn.value) return;
+    htmlOut.value = unescapeHtml(htmlIn.value);
+    window.showToast('实体还原成功！');
+  });
+
+  document.getElementById('btn-copy-html-res')?.addEventListener('click', () => {
+    window.copyToClipboard(htmlOut.value);
+  });
+
+  document.getElementById('btn-sample-html')?.addEventListener('click', () => {
+    htmlIn.value = '<div class="alert" onclick="alert(\'Hello & Welcome!\')">\n  <span>版权所有 &copy; 2026</span>\n</div>';
+    htmlOut.value = escapeHtml(htmlIn.value);
+  });
+
+  document.getElementById('btn-sample-html')?.click();
+</script>

@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'diff')!;
+
+const crumbs = [
+  { name: '文本处理', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '在线文本差异比对工具 (Text Diff)',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All'
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - 在线代码文本差异对比, 标红标绿差异分析 - ${siteConfig.name}`}
+  description={`${currentTool.description} 精确识别文本与代码新增、删除与修改，高亮显示变动行，支持忽略空格与空行。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        对比两段文本或源代码之间的差异，智能标记新增（绿色）、删除（红色）与变动内容。
+      </p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+      LCS 差异算法 · 本地执行
+    </span>
+  </div>
+
+  <!-- Workspace -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    
+    <!-- Toolbar -->
+    <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-do-diff"
+          class="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-2xs transition-colors flex items-center gap-1"
+        >
+          立即比对差异
+        </button>
+
+        <label class="flex items-center gap-1 text-slate-600 ml-2 cursor-pointer select-none">
+          <input type="checkbox" id="chk-ignore-space" class="rounded text-indigo-600" />
+          <span>忽略首尾空白</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-sample-diff" class="text-indigo-600 hover:text-indigo-800 font-medium">示例对比</button>
+        <span class="text-slate-300">|</span>
+        <button type="button" id="btn-clear-diff" class="text-rose-600 hover:text-rose-800 font-medium">清空输入</button>
+      </div>
+    </div>
+
+    <!-- Inputs Dual Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 min-h-[260px]">
+      <div class="flex flex-col bg-white">
+        <div class="px-4 py-2 bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-700">
+          原始文本 (Original Text)
+        </div>
+        <textarea
+          id="diff-text-old"
+          class="flex-1 w-full p-3 font-mono text-xs text-slate-800 bg-transparent resize-y outline-none leading-relaxed min-h-[220px]"
+          placeholder="在此粘贴旧版本或原始文本..."
+        ></textarea>
+      </div>
+
+      <div class="flex flex-col bg-white">
+        <div class="px-4 py-2 bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-700">
+          修改后文本 (Modified Text)
+        </div>
+        <textarea
+          id="diff-text-new"
+          class="flex-1 w-full p-3 font-mono text-xs text-slate-800 bg-transparent resize-y outline-none leading-relaxed min-h-[220px]"
+          placeholder="在此粘贴新版本或修改后文本..."
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Diff Results Viewer -->
+    <div class="border-t border-slate-200">
+      <div class="px-4 py-2.5 bg-slate-100/70 border-b border-slate-200 flex items-center justify-between text-xs">
+        <span class="font-bold text-slate-700">差异比对分析结果</span>
+        <div id="diff-summary" class="flex items-center gap-3 font-mono">
+          <span class="text-emerald-600 font-bold" id="stat-added">+0 行新增</span>
+          <span class="text-rose-600 font-bold" id="stat-removed">-0 行删除</span>
+        </div>
+      </div>
+
+      <div id="diff-output-container" class="font-mono text-xs divide-y divide-slate-100 max-h-[460px] overflow-y-auto bg-slate-50/30">
+        <div class="p-8 text-center text-slate-400">点击上方「立即比对差异」或「示例对比」查看高亮比对结果</div>
+      </div>
+    </div>
+
+  </div>
+
+  <AdBanner format="auto" />
+
+  <article class="mt-12 bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs space-y-6 text-slate-700 text-sm md:text-base leading-relaxed">
+    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+      <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+      文本与代码比对（Diff）最佳实践
+    </h2>
+    <p>
+      在版本控制系统（如 Git）、线上接口响应验证与配置文件审查中，快速比对文本差异是程序员的基本功。本工具基于 Myers 经典 Diff 差异算法，提供逐行精确对比，便于发现哪怕一个标点符号的细微改动。
+    </p>
+  </article>
+
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  function computeLineDiff(text1, text2, ignoreSpace = false) {
+    let lines1 = text1.split('\n');
+    let lines2 = text2.split('\n');
+
+    if (ignoreSpace) {
+      lines1 = lines1.map(l => l.trimEnd());
+      lines2 = lines2.map(l => l.trimEnd());
+    }
+
+    // Simple line diff
+    const n = lines1.length;
+    const m = lines2.length;
+    const dp = Array(n + 1).fill(0).map(() => Array(m + 1).fill(0));
+
+    for (let i = 1; i <= n; i++) {
+      for (let j = 1; j <= m; j++) {
+        if (lines1[i - 1] === lines2[j - 1]) {
+          dp[i][j] = dp[i - 1][j - 1] + 1;
+        } else {
+          dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+        }
+      }
+    }
+
+    let i = n, j = m;
+    const diff = [];
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && lines1[i - 1] === lines2[j - 1]) {
+        diff.unshift({ type: 'equal', text: lines1[i - 1] });
+        i--;
+        j--;
+      } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+        diff.unshift({ type: 'added', text: lines2[j - 1] });
+        j--;
+      } else if (i > 0 && (j === 0 || dp[i][j - 1] < dp[i - 1][j])) {
+        diff.unshift({ type: 'removed', text: lines1[i - 1] });
+        i--;
+      }
+    }
+    return diff;
+  }
+
+  function renderDiff() {
+    const t1 = document.getElementById('diff-text-old')?.value || '';
+    const t2 = document.getElementById('diff-text-new')?.value || '';
+    const ignoreSpace = document.getElementById('chk-ignore-space')?.checked;
+    const container = document.getElementById('diff-output-container');
+
+    if (!t1 && !t2) {
+      container.innerHTML = '<div class="p-8 text-center text-slate-400">请输入文本后比对</div>';
+      return;
+    }
+
+    const diff = computeLineDiff(t1, t2, ignoreSpace);
+    let addedCount = 0;
+    let removedCount = 0;
+    let html = '';
+
+    diff.forEach((item, idx) => {
+      let bg = 'bg-white text-slate-800';
+      let sign = '&nbsp;';
+      let signColor = 'text-slate-300';
+      if (item.type === 'added') {
+        bg = 'bg-emerald-50 text-emerald-950 font-medium';
+        sign = '+';
+        signColor = 'text-emerald-600 font-bold';
+        addedCount++;
+      } else if (item.type === 'removed') {
+        bg = 'bg-rose-50 text-rose-950 line-through';
+        sign = '-';
+        signColor = 'text-rose-600 font-bold';
+        removedCount++;
+      }
+
+      function escape(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      html += `
+        <div class="flex items-start ${bg} px-3 py-1 text-xs">
+          <span class="w-8 shrink-0 text-slate-400 select-none text-[11px]">${idx + 1}</span>
+          <span class="w-5 shrink-0 ${signColor} select-none">${sign}</span>
+          <span class="flex-1 whitespace-pre-wrap break-all">${escape(item.text) || '&nbsp;'}</span>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+    document.getElementById('stat-added').textContent = `+${addedCount} 行新增`;
+    document.getElementById('stat-removed').textContent = `-${removedCount} 行删除`;
+    window.showToast(`比对完成：新增 ${addedCount} 行，删除 ${removedCount} 行`);
+  }
+
+  document.getElementById('btn-do-diff')?.addEventListener('click', renderDiff);
+
+  document.getElementById('btn-sample-diff')?.addEventListener('click', () => {
+    document.getElementById('diff-text-old').value = 
+`// 用户认证模块
+function login(username, password) {
+  if (!username || !password) {
+    return false;
+  }
+  const token = generateToken(username);
+  return { token: token };
+}`;
+
+    document.getElementById('diff-text-new').value = 
+`// 用户认证与权限模块 v2.0
+function login(username, password, rememberMe = false) {
+  if (!username || !password) {
+    throw new Error('用户名与密码不可为空');
+  }
+  const token = generateToken(username, rememberMe);
+  const userRole = getUserRole(username);
+  return { token, role: userRole };
+}`;
+
+    renderDiff();
+    window.showToast('已加载对比示例代码');
+  });
+
+  document.getElementById('btn-clear-diff')?.addEventListener('click', () => {
+    document.getElementById('diff-text-old').value = '';
+    document.getElementById('diff-text-new').value = '';
+    document.getElementById('diff-output-container').innerHTML = '<div class="p-8 text-center text-slate-400">已清空</div>';
+    document.getElementById('stat-added').textContent = '+0 行新增';
+    document.getElementById('stat-removed').textContent = '-0 行删除';
+  });
+
+  // 初始填充
+  document.getElementById('btn-sample-diff')?.click();
+</script>

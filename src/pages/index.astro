@@ -1,0 +1,224 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolCard from '../components/ToolCard.astro';
+import AdBanner from '../components/AdBanner.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { siteConfig, tools, categories } from '../config/site';
+
+const hotTools = tools.filter((t) => t.isHot);
+
+const homeFaqs = [
+  {
+    q: 'DevTools 极客工具箱与传统的在线工具网站（如 SOJSON）有什么核心区别？',
+    a: '传统工具站往往依赖后端服务器处理，可能存在慢速网络等待、接口记录用户敏感数据甚至商业代码泄漏的隐患。DevTools 采用现代前端架构，所有算法完全在您本机的浏览器环境执行，数据零上传，同时无弹窗干扰，响应速度达到毫秒级。'
+  },
+  {
+    q: '本站工具完全免费吗？未来会收费吗？',
+    a: '本站所有工具永久免费向全球开发者开放，无需注册、无需下载任何客户端，打开网页即可直接使用。'
+  },
+  {
+    q: '在公司内网或处理涉密商业数据时可以使用本工具吗？',
+    a: '完全可以！您可以在浏览器开发者工具（F12）的 Network（网络）面板中监督，在进行 JSON 格式化、文本加解密、Base64 转换时没有任何数据请求发出。您甚至可以在断开网络后继续流畅使用已打开的工具页面。'
+  },
+  {
+    q: '遇到工具转换报错或有新工具需求该如何反馈？',
+    a: '您可以通过页面底部的“联系我们”页面提交工单或发送邮件，我们的开发团队会第一时间为您排查并评估新增需求。'
+  }
+];
+---
+
+<BaseLayout
+  title={siteConfig.title}
+  description={siteConfig.description}
+  canonical="/"
+>
+  <!-- Hero Section -->
+  <section class="py-8 md:py-14 text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mb-6">
+      <span class="flex h-2 w-2 rounded-full bg-indigo-600 animate-pulse"></span>
+      全新升级 · 极速安全 · 纯前端本地运算
+    </div>
+
+    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
+      专为程序员打造的 <br class="hidden sm:inline" />
+      <span class="bg-gradient-to-r from-indigo-600 via-violet-600 to-sky-500 bg-clip-text text-transparent">
+        现代化在线极客工具箱
+      </span>
+    </h1>
+
+    <p class="mt-4 text-sm sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+      涵盖 JSON 格式化、Base64 编解码、哈希校验、Unix 时间戳、正则测试等常用利器。
+      <strong class="text-slate-800">100% 浏览器沙箱运算，数据绝不上传服务器</strong>，保护您的商业机密与隐私安全。
+    </p>
+
+    <!-- Quick Action / Search Bar Trigger in Hero -->
+    <div class="mt-8 max-w-xl mx-auto">
+      <div
+        onclick="document.getElementById('search-btn')?.click()"
+        class="flex items-center justify-between p-2 pl-4 bg-white rounded-2xl border border-slate-300 shadow-md shadow-slate-200/50 hover:border-indigo-500 cursor-pointer transition-all group"
+      >
+        <div class="flex items-center gap-3 text-slate-400 text-sm">
+          <svg class="w-5 h-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <span class="text-slate-500 group-hover:text-slate-700">搜索工具名称、功能或快捷键 (按 / 快速唤出)...</span>
+        </div>
+        <kbd class="hidden sm:inline-block bg-slate-100 text-slate-600 text-xs px-2.5 py-1 rounded-lg font-mono border border-slate-200">
+          ⌘K
+        </kbd>
+      </div>
+    </div>
+
+    <!-- Key Highlight Badges -->
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500">
+      <div class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>零数据上传 (本地运算)</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Cloudflare 边缘极速托管</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>开箱即用，永久免费</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Google AdSense Top Banner -->
+  <AdBanner format="horizontal" label="赞助商支持" />
+
+  <!-- Hot Tools Highlight Section -->
+  <section class="mt-8 mb-12">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-2">
+        <div class="w-2.5 h-6 rounded-full bg-rose-500"></div>
+        <h2 class="text-xl font-bold text-slate-900">热门常用工具</h2>
+      </div>
+      <span class="text-xs text-slate-400">高频研发首选</span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {hotTools.map((tool) => (
+        <ToolCard tool={tool} />
+      ))}
+    </div>
+  </section>
+
+  <!-- Category Filter & All Tools Grid -->
+  <section class="my-14">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-2">
+        <div class="w-2.5 h-6 rounded-full bg-indigo-600"></div>
+        <h2 class="text-xl font-bold text-slate-900">全部工具分类</h2>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="flex items-center gap-1 overflow-x-auto pb-2 md:pb-0" id="category-tabs">
+        {categories.map((cat) => (
+          <button
+            type="button"
+            class={`category-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              cat.id === 'all'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }`}
+            data-category={cat.id}
+          >
+            {cat.name}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- All Tools Grid Container -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="all-tools-grid">
+      {tools.map((tool) => (
+        <div class="tool-grid-item" data-category={tool.category}>
+          <ToolCard tool={tool} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Google AdSense Mid Banner -->
+  <AdBanner format="auto" label="精彩推荐" />
+
+  <!-- Why Choose DevTools Section (SEO Content Boost) -->
+  <section class="my-16 bg-white rounded-3xl p-8 md:p-12 border border-slate-200/80 shadow-xs">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">为什么选择 DevTools 极客工具箱？</h2>
+      <p class="text-sm text-slate-500 mt-2">汲取传统工具站优点，以现代安全标准打造纯净体验</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xl">
+          🛡️
+        </div>
+        <h3 class="text-lg font-bold text-slate-800">企业级安全沙箱</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          市面上的在线工具很多在服务端打印或存储请求参数。DevTools 从底层架构杜绝了这一隐患，所有操作完全限制在当前浏览器的 JavaScript 引擎沙箱内，不发网络请求。
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xl">
+          🚀
+        </div>
+        <h3 class="text-lg font-bold text-slate-800">Cloudflare 全球边缘分发</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          整站构建为纯静态现代 Web 页面，依托 Cloudflare Pages 遍布全球 300+ 城市的 Anycast CDN 节点加速，无论您身处何地，均可实现亚秒级加载与极低首屏延迟。
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <div class="w-12 h-12 rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center font-bold text-xl">
+          ⌨️
+        </div>
+        <h3 class="text-lg font-bold text-slate-800">专为开发者效率而生</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          提供全局搜索快捷键（<code class="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono">⌘K</code> 或 <code class="text-xs bg-slate-100 px-1 py-0.5 rounded font-mono">/</code>）、一键格式化、一键复制到剪贴板、输入清空与示例填充等无缝交互体验。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global FAQ Section (Emits FAQPage Schema.org for Google Search) -->
+  <FaqAccordion faqs={homeFaqs} title="常见问题解答与技术说明" />
+</BaseLayout>
+
+<script is:inline>
+  // 分类 Tab 切换交互
+  const tabs = document.querySelectorAll('.category-tab');
+  const items = document.querySelectorAll('.tool-grid-item');
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const selected = tab.dataset.category;
+
+      tabs.forEach((t) => {
+        t.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
+        t.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+      });
+
+      tab.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+      tab.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
+
+      items.forEach((item) => {
+        if (selected === 'all' || item.dataset.category === selected) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  });
+</script>

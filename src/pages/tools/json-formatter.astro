@@ -1,0 +1,579 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'json-formatter')!;
+
+const crumbs = [
+  { name: 'JSON 工具', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'JSON 在线格式化与校验工具',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD'
+  }
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - 在线JSON压缩, 美化, 树形解析, 转TypeScript/Go - ${siteConfig.name}`}
+  description={`${currentTool.description} 100% 浏览器本地运算，数据不上传，安全高效，支持 JSON 语法校验与错误定位。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Tool Header -->
+  <div class="mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-xs">
+            {currentTool.icon}
+          </span>
+          {currentTool.name}
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+          支持实时语法检测、缩进排版（2/4空格）、单行压缩、转义/去除转义、键名排序、转换为 TypeScript/Go 类型。
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          纯本地运算 · 隐私安全
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive JSON Studio -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    
+    <!-- Top Global Control Bar -->
+    <div class="p-3 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Main Actions -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          id="btn-format-2"
+          class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg transition-colors shadow-2xs flex items-center gap-1"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h10M4 18h16" />
+          </svg>
+          格式化 (2空格)
+        </button>
+
+        <button
+          type="button"
+          id="btn-format-4"
+          class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium rounded-lg transition-colors"
+        >
+          4空格
+        </button>
+
+        <button
+          type="button"
+          id="btn-minify"
+          class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium rounded-lg transition-colors"
+          title="压缩为紧凑单行 JSON"
+        >
+          压缩单行
+        </button>
+
+        <button
+          type="button"
+          id="btn-escape"
+          class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium rounded-lg transition-colors"
+          title="转义引号和斜杠"
+        >
+          转义
+        </button>
+
+        <button
+          type="button"
+          id="btn-unescape"
+          class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium rounded-lg transition-colors"
+          title="去除斜杠转义"
+        >
+          反转义
+        </button>
+
+        <button
+          type="button"
+          id="btn-sort"
+          class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium rounded-lg transition-colors"
+          title="按字母升序排序对象所有 Key"
+        >
+          Key 排序
+        </button>
+
+        <button
+          type="button"
+          id="btn-to-ts"
+          class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-medium rounded-lg transition-colors"
+        >
+          转 TypeScript
+        </button>
+
+        <button
+          type="button"
+          id="btn-to-go"
+          class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-medium rounded-lg transition-colors"
+        >
+          转 Go Struct
+        </button>
+      </div>
+
+      <!-- Auxiliary Actions -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-sample"
+          class="text-indigo-600 hover:text-indigo-800 font-medium px-2 py-1 hover:bg-indigo-50 rounded"
+        >
+          填充示例
+        </button>
+        <span class="text-slate-300">|</span>
+        <button
+          type="button"
+          id="btn-clear"
+          class="text-rose-600 hover:text-rose-800 font-medium px-2 py-1 hover:bg-rose-50 rounded"
+        >
+          清空
+        </button>
+      </div>
+    </div>
+
+    <!-- Error/Notice Bar -->
+    <div id="json-status-bar" class="hidden px-4 py-2 text-xs flex items-center justify-between border-b">
+      <span id="json-status-msg" class="font-mono"></span>
+      <span id="json-status-time" class="text-slate-400"></span>
+    </div>
+
+    <!-- Dual Editor Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 min-h-[460px]">
+      
+      <!-- Left Panel: Input Area -->
+      <div class="flex flex-col h-full bg-white">
+        <div class="px-4 py-2 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span class="font-semibold text-slate-700">输入 JSON 或待处理文本</span>
+          <span id="input-stats" class="font-mono text-slate-400">0 字符 / 0 行</span>
+        </div>
+        <textarea
+          id="json-input"
+          class="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-y outline-none leading-relaxed placeholder-slate-400 min-h-[380px]"
+          placeholder="在此处粘贴 JSON 数据，或点击右上角「填充示例」..."
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+      <!-- Right Panel: Output Area -->
+      <div class="flex flex-col h-full bg-slate-50/40">
+        <div class="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span class="font-semibold text-slate-700">处理结果</span>
+          <div class="flex items-center gap-2">
+            <span id="output-stats" class="font-mono text-slate-400"></span>
+            <button
+              type="button"
+              id="btn-copy-output"
+              class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded font-medium shadow-2xs text-xs flex items-center gap-1"
+            >
+              <svg class="w-3 h-3 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              复制结果
+            </button>
+            <button
+              type="button"
+              id="btn-download-output"
+              class="px-2 py-1 text-slate-500 hover:text-slate-800"
+              title="下载为 .json 文件"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="json-output"
+          class="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-y outline-none leading-relaxed placeholder-slate-400 min-h-[380px]"
+          readonly
+          placeholder="格式化或转换后的结果将在此实时呈现..."
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+    </div>
+
+    <!-- Bottom Status Stats -->
+    <div class="px-4 py-2 bg-slate-100/60 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span>快捷键：Ctrl + Enter 快速格式化</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="font-medium text-slate-600">本地 JavaScript 引擎就绪</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google AdSense In-Tool Banner -->
+  <AdBanner format="auto" />
+
+  <!-- SEO Content & Comprehensive Guide -->
+  <article class="mt-12 bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs space-y-8 text-slate-700 text-sm md:text-base leading-relaxed">
+    <section>
+      <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+        <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+        什么是 JSON 格式化与在线校验？
+      </h2>
+      <p>
+        <strong>JSON (JavaScript Object Notation)</strong> 是现代互联网中最广泛通用的轻量级数据交换格式，具有语言无关、结构紧凑、易于解析的特点。然而，在实际的 API 联调、日志分析或网络抓包过程中，服务端返回的 JSON 数据通常为了节省网络带宽而进行了极端压缩（去除了所有换行与空格），极其难以人工阅读和排查异常。
+      </p>
+      <p class="mt-3">
+        本 <strong>JSON 在线格式化与校验工具</strong> 能够将杂乱紧凑的 JSON 字符串根据层级语法树重新排列，并辅以精确的 2 空格或 4 空格缩进，同时对括号匹配、字符串转义、数值类型、布尔值等语法错误进行定位提示，让数据结构一目了然。
+      </p>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+      <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <h3 class="text-base font-bold text-slate-900 mb-2">💡 核心功能清单</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-600">
+          <li><strong>多种缩进美化：</strong>支持标准 2 空格、4 空格自定义美化排版。</li>
+          <li><strong>单行极限压缩：</strong>一键去除无用空格与换行，便于放入请求体或配置文件中。</li>
+          <li><strong>引号与斜杠转义：</strong>支持字符串自动加上转义符号（<code>\"</code>）与一键还原。</li>
+          <li><strong>Key 字母排序：</strong>递归对 JSON 对象的所有键进行升序排序，方便接口差异比对。</li>
+          <li><strong>类型代码自动生成：</strong>一键将 JSON 转换为标准的 TypeScript Interface 和 Go 语言结构体。</li>
+        </ul>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+        <h3 class="text-base font-bold text-slate-900 mb-2">⚠️ 常见 JSON 语法报错解析</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-600">
+          <li><strong>Trailing Comma（末尾多余逗号）：</strong>标准 JSON 规范禁止在数组或对象最后一项后添加逗号。</li>
+          <li><strong>单引号错误：</strong>JSON 标准严格要求键名和字符串值必须使用英文双引号（<code>"key": "val"</code>），不能使用单引号。</li>
+          <li><strong>未转义的特殊字符：</strong>字符串中的反斜杠（<code>\</code>）或换行符需要转义为 <code>\\</code> 和 <code>\n</code>。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-bold text-slate-900 mb-3">代码示例：JSON 转 TypeScript / Go</h2>
+      <p class="text-sm text-slate-600 mb-3">
+        本工具支持一键生成 TypeScript 类型定义与 Go 结构体，免除开发者手动编写繁琐 Model 的困扰。例如对于以下输入：
+      </p>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto"><code>{'{'}
+  "id": 1001,
+  "username": "developer",
+  "isAdmin": true,
+  "tags": ["web", "api"]
+{'}'}</code></pre>
+      <p class="text-sm text-slate-600 mt-3">
+        点击工具栏中的「转 TypeScript」将自动生成：
+      </p>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto mt-2"><code>export interface RootObject {'{'}
+  id: number;
+  username: string;
+  isAdmin: boolean;
+  tags: string[];
+{'}'}</code></pre>
+    </section>
+  </article>
+
+  <!-- FAQ Accordion -->
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  const inputEl = document.getElementById('json-input');
+  const outputEl = document.getElementById('json-output');
+  const statusBar = document.getElementById('json-status-bar');
+  const statusMsg = document.getElementById('json-status-msg');
+  const statusTime = document.getElementById('json-status-time');
+  const inputStats = document.getElementById('input-stats');
+  const outputStats = document.getElementById('output-stats');
+
+  const sampleJSON = {
+    code: 200,
+    message: "success",
+    data: {
+      userId: 8848,
+      name: "Antigravity Dev",
+      email: "dev@devtools.pages.dev",
+      active: true,
+      roles: ["admin", "developer"],
+      profile: {
+        avatar: "https://example.com/avatar.png",
+        bio: "热爱现代 Web 开发与高能效率工具！",
+        stats: { stars: 1200, forks: 380 }
+      }
+    },
+    timestamp: 1727431200
+  };
+
+  function updateInputStats() {
+    const val = inputEl.value;
+    const lines = val ? val.split('\n').length : 0;
+    inputStats.textContent = `${val.length} 字符 / ${lines} 行`;
+  }
+
+  function showStatus(msg, isSuccess = true, elapsed = 0) {
+    statusBar.classList.remove('hidden');
+    if (isSuccess) {
+      statusBar.className = 'px-4 py-2 text-xs flex items-center justify-between border-b bg-emerald-50 border-emerald-200 text-emerald-800';
+    } else {
+      statusBar.className = 'px-4 py-2 text-xs flex items-center justify-between border-b bg-rose-50 border-rose-200 text-rose-800';
+    }
+    statusMsg.textContent = msg;
+    statusTime.textContent = elapsed ? `耗时: ${elapsed.toFixed(1)}ms` : '';
+  }
+
+  function handleFormat(spaces = 2) {
+    const raw = inputEl.value.trim();
+    if (!raw) {
+      showStatus('请输入待格式化的 JSON 文本', false);
+      return;
+    }
+    const t0 = performance.now();
+    try {
+      // 允许简单松散 JSON，先尝试直接 JSON.parse
+      let obj;
+      try {
+        obj = JSON.parse(raw);
+      } catch (err) {
+        // 尝试自动修复单引号或非法末尾逗号
+        const relaxed = raw
+          .replace(/,\s*([}\]])/g, '$1')
+          .replace(/'/g, '"');
+        obj = JSON.parse(relaxed);
+      }
+      const formatted = JSON.stringify(obj, null, spaces);
+      outputEl.value = formatted;
+      const t1 = performance.now();
+      showStatus('✓ JSON 校验成功，已完成格式化排版', true, t1 - t0);
+      window.showToast('格式化成功');
+      outputStats.textContent = `${formatted.length} 字符`;
+    } catch (e) {
+      showStatus(`✗ JSON 语法错误: ${e.message}`, false);
+      window.showToast('JSON 格式有误，请查看上方提示', true);
+    }
+  }
+
+  function handleMinify() {
+    const raw = inputEl.value.trim();
+    if (!raw) return;
+    try {
+      const obj = JSON.parse(raw);
+      const minified = JSON.stringify(obj);
+      outputEl.value = minified;
+      showStatus('✓ 已压缩为紧凑单行格式', true);
+      window.showToast('压缩成功');
+    } catch (e) {
+      showStatus(`✗ 语法错误: ${e.message}`, false);
+    }
+  }
+
+  function handleEscape() {
+    const raw = inputEl.value;
+    if (!raw) return;
+    const escaped = JSON.stringify(raw);
+    outputEl.value = escaped;
+    showStatus('✓ 已完成转义', true);
+    window.showToast('已转义');
+  }
+
+  function handleUnescape() {
+    const raw = inputEl.value.trim();
+    if (!raw) return;
+    try {
+      if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) {
+        outputEl.value = JSON.parse(raw);
+      } else {
+        outputEl.value = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+      }
+      showStatus('✓ 已去除转义', true);
+      window.showToast('已反转义');
+    } catch (e) {
+      outputEl.value = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+      showStatus('✓ 已执行正则反转义', true);
+    }
+  }
+
+  function sortObjectKeys(obj) {
+    if (Array.isArray(obj)) {
+      return obj.map(sortObjectKeys);
+    } else if (obj !== null && typeof obj === 'object') {
+      return Object.keys(obj).sort().reduce((acc, key) => {
+        acc[key] = sortObjectKeys(obj[key]);
+        return acc;
+      }, {});
+    }
+    return obj;
+  }
+
+  function handleSortKeys() {
+    const raw = inputEl.value.trim();
+    if (!raw) return;
+    try {
+      const obj = JSON.parse(raw);
+      const sorted = sortObjectKeys(obj);
+      outputEl.value = JSON.stringify(sorted, null, 2);
+      showStatus('✓ 已递归升序排序所有 Key', true);
+      window.showToast('Key 已排序');
+    } catch (e) {
+      showStatus(`✗ 语法错误: ${e.message}`, false);
+    }
+  }
+
+  // JSON 转 TypeScript Interface 生成器
+  function jsonToTs(val, name = 'RootObject') {
+    let result = '';
+    function parseType(v, indent = '  ') {
+      if (v === null) return 'any';
+      if (Array.isArray(v)) {
+        if (v.length === 0) return 'any[]';
+        return `${parseType(v[0], indent)}[]`;
+      }
+      if (typeof v === 'object') {
+        const lines = ['{\n'];
+        for (const [k, valItem] of Object.entries(v)) {
+          lines.push(`${indent}  ${k}: ${parseType(valItem, indent + '  ')};\n`);
+        }
+        lines.push(`${indent}}`);
+        return lines.join('');
+      }
+      return typeof v;
+    }
+    result = `export interface ${name} ${parseType(val)}\n`;
+    return result;
+  }
+
+  // JSON 转 Go Struct 生成器
+  function jsonToGo(val, structName = 'AutoGenerated') {
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+    function parseGoType(v, indent = '\t') {
+      if (v === null) return 'interface{}';
+      if (typeof v === 'string') return 'string';
+      if (typeof v === 'number') return Number.isInteger(v) ? 'int' : 'float64';
+      if (typeof v === 'boolean') return 'bool';
+      if (Array.isArray(v)) {
+        if (v.length === 0) return '[]interface{}';
+        return `[]${parseGoType(v[0], indent)}`;
+      }
+      if (typeof v === 'object') {
+        const fields = ['struct {\n'];
+        for (const [k, child] of Object.entries(v)) {
+          const fieldName = capitalize(k);
+          fields.push(`${indent}\t${fieldName} ${parseGoType(child, indent + '\t')} \`json:"${k}"\`\n`);
+        }
+        fields.push(`${indent}}`);
+        return fields.join('');
+      }
+      return 'interface{}';
+    }
+    return `type ${structName} ${parseGoType(val)}\n`;
+  }
+
+  document.getElementById('btn-format-2')?.addEventListener('click', () => handleFormat(2));
+  document.getElementById('btn-format-4')?.addEventListener('click', () => handleFormat(4));
+  document.getElementById('btn-minify')?.addEventListener('click', handleMinify);
+  document.getElementById('btn-escape')?.addEventListener('click', handleEscape);
+  document.getElementById('btn-unescape')?.addEventListener('click', handleUnescape);
+  document.getElementById('btn-sort')?.addEventListener('click', handleSortKeys);
+
+  document.getElementById('btn-to-ts')?.addEventListener('click', () => {
+    const raw = inputEl.value.trim();
+    if (!raw) return;
+    try {
+      const obj = JSON.parse(raw);
+      outputEl.value = jsonToTs(obj);
+      showStatus('✓ 已生成 TypeScript Interface 接口定义', true);
+      window.showToast('已生成 TypeScript 接口');
+    } catch (e) {
+      showStatus(`✗ 无法生成: ${e.message}`, false);
+    }
+  });
+
+  document.getElementById('btn-to-go')?.addEventListener('click', () => {
+    const raw = inputEl.value.trim();
+    if (!raw) return;
+    try {
+      const obj = JSON.parse(raw);
+      outputEl.value = jsonToGo(obj);
+      showStatus('✓ 已生成 Go 语言 Struct 结构体', true);
+      window.showToast('已生成 Go 结构体');
+    } catch (e) {
+      showStatus(`✗ 无法生成: ${e.message}`, false);
+    }
+  });
+
+  document.getElementById('btn-sample')?.addEventListener('click', () => {
+    inputEl.value = JSON.stringify(sampleJSON, null, 2);
+    updateInputStats();
+    handleFormat(2);
+  });
+
+  document.getElementById('btn-clear')?.addEventListener('click', () => {
+    inputEl.value = '';
+    outputEl.value = '';
+    statusBar.classList.add('hidden');
+    updateInputStats();
+    outputStats.textContent = '';
+    window.showToast('已清空内容');
+  });
+
+  document.getElementById('btn-copy-output')?.addEventListener('click', () => {
+    window.copyToClipboard(outputEl.value, '已复制结果到剪贴板！');
+  });
+
+  document.getElementById('btn-download-output')?.addEventListener('click', () => {
+    const content = outputEl.value || inputEl.value;
+    if (!content) {
+      window.showToast('没有可下载的内容', true);
+      return;
+    }
+    const blob = new Blob([content], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `data-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    window.showToast('已开始下载文件');
+  });
+
+  inputEl?.addEventListener('input', updateInputStats);
+
+  // 快捷键 Ctrl + Enter 触发格式化
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      if (document.activeElement === inputEl) {
+        handleFormat(2);
+      }
+    }
+  });
+
+  // 初始加载样例
+  inputEl.value = JSON.stringify(sampleJSON, null, 2);
+  updateInputStats();
+  handleFormat(2);
+</script>

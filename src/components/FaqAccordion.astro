@@ -1,0 +1,62 @@
+---
+interface FAQ {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  faqs: FAQ[];
+  title?: string;
+}
+
+const { faqs, title = '常见问题解答 (FAQ)' } = Astro.props;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.a
+    }
+  }))
+};
+---
+
+{faqs && faqs.length > 0 && (
+  <section class="mt-12 bg-white rounded-2xl border border-slate-200/80 p-6 md:p-8 shadow-xs">
+    <div class="flex items-center gap-2 mb-6">
+      <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold text-slate-800">{title}</h2>
+    </div>
+
+    <div class="space-y-4">
+      {faqs.map((faq) => (
+        <details class="group border border-slate-100 rounded-xl bg-slate-50/50 p-4 transition-all duration-200 [&_summary::-webkit-details-marker]:hidden open:bg-indigo-50/30 open:border-indigo-100">
+          <summary class="flex items-center justify-between cursor-pointer font-medium text-slate-800 group-hover:text-indigo-600 select-none">
+            <span class="text-base font-semibold flex items-center gap-2">
+              <span class="text-indigo-500 font-mono text-sm">Q:</span>
+              {faq.q}
+            </span>
+            <span class="ml-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-slate-400">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </summary>
+          <div class="mt-3 text-sm text-slate-600 leading-relaxed border-t border-slate-200/50 pt-3">
+            {faq.a}
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+)}

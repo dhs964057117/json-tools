@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'http-status')!;
+
+const crumbs = [
+  { name: '研发运维', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const httpStatuses = [
+  { code: 200, name: 'OK', desc: '请求成功。常规 GET、POST 响应的标准状态码。', cat: '2xx 成功' },
+  { code: 201, name: 'Created', desc: '已创建。POST/PUT 成功并在服务端创建了新资源。', cat: '2xx 成功' },
+  { code: 204, name: 'No Content', desc: '无内容。请求成功处理，但响应体不包含任何实体内容（如 DELETE 成功）。', cat: '2xx 成功' },
+  { code: 301, name: 'Moved Permanently', desc: '永久重定向。资源已被分配了新的永久 URI，搜索引擎会转移权重。', cat: '3xx 重定向' },
+  { code: 302, name: 'Found', desc: '临时重定向。资源临时位于其他 URI，搜索引擎保留原 URL。', cat: '3xx 重定向' },
+  { code: 304, name: 'Not Modified', desc: '未修改。协商缓存命中（基于 ETag / If-Modified-Since），客户端可直接使用本地缓存。', cat: '3xx 重定向' },
+  { code: 400, name: 'Bad Request', desc: '客户端请求语法错误，如 JSON 格式损坏、缺少必填参数。', cat: '4xx 客户端错误' },
+  { code: 401, name: 'Unauthorized', desc: '未授权。当前请求需要用户身份验证凭证（Token/Cookie）或凭证无效。', cat: '4xx 客户端错误' },
+  { code: 403, name: 'Forbidden', desc: '禁止访问。服务器理解请求但拒绝授权，通常为权限不足（Role/ACL）。', cat: '4xx 客户端错误' },
+  { code: 404, name: 'Not Found', desc: '资源未找到。请求的 URL 路径在服务器上不存在。', cat: '4xx 客户端错误' },
+  { code: 405, name: 'Method Not Allowed', desc: '方法不允许。如接口只支持 POST，客户端使用了 GET 请求。', cat: '4xx 客户端错误' },
+  { code: 429, name: 'Too Many Requests', desc: '请求过多（限流）。用户在给定的时间内发送了过多请求（Rate Limit）。', cat: '4xx 客户端错误' },
+  { code: 500, name: 'Internal Server Error', desc: '服务器内部错误。后端代码抛出未捕获的未处理异常。', cat: '5xx 服务端错误' },
+  { code: 502, name: 'Bad Gateway', desc: '错误网关。作为网关或反向代理的服务器从上游服务接收到无效响应。', cat: '5xx 服务端错误' },
+  { code: 503, name: 'Service Unavailable', desc: '服务不可用。服务器目前无法处理请求，可能由于临时超载或停机维护。', cat: '5xx 服务端错误' },
+  { code: 504, name: 'Gateway Timeout', desc: '网关超时。反向代理（如 Nginx）向上游应用服务器请求超时未得到响应。', cat: '5xx 服务端错误' },
+];
+---
+
+<BaseLayout
+  title={`${currentTool.name} - HTTP常见状态码中文解释与排错清单 - ${siteConfig.name}`}
+  description={`${currentTool.description} 涵盖 1xx 到 5xx 全系列 HTTP 状态码的中文释义、技术细节、典型产生原因与处理规范。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        全面覆盖 HTTP 协议 1xx 到 5xx 状态码规范、前后端联调排错与缓存机制说明。
+      </p>
+    </div>
+  </div>
+
+  <!-- Search Filter -->
+  <div class="mb-6">
+    <input
+      type="text"
+      id="status-search"
+      placeholder="输入状态码数字 (如: 404, 502) 或名称过滤..."
+      class="w-full max-w-md bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-indigo-500 shadow-2xs"
+    />
+  </div>
+
+  <!-- Status Codes Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="status-grid">
+    {httpStatuses.map((item) => {
+      let badgeBg = 'bg-slate-100 text-slate-700';
+      if (item.code >= 200 && item.code < 300) badgeBg = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (item.code >= 300 && item.code < 400) badgeBg = 'bg-sky-50 text-sky-700 border-sky-200';
+      if (item.code >= 400 && item.code < 500) badgeBg = 'bg-amber-50 text-amber-700 border-amber-200';
+      if (item.code >= 500) badgeBg = 'bg-rose-50 text-rose-700 border-rose-200';
+
+      return (
+        <div class="status-card bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between" data-code={item.code} data-name={item.name.toLowerCase()} data-desc={item.desc.toLowerCase()}>
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class={`font-mono text-lg font-black px-2 py-0.5 rounded-lg border ${badgeBg}`}>
+                {item.code}
+              </span>
+              <span class="text-[11px] font-bold text-slate-400">{item.cat}</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-sm">{item.name}</h3>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">{item.desc}</p>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <AdBanner format="auto" />
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  const searchInput = document.getElementById('status-search');
+  const cards = document.querySelectorAll('.status-card');
+
+  searchInput?.addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const code = card.getAttribute('data-code') || '';
+      const name = card.getAttribute('data-name') || '';
+      const desc = card.getAttribute('data-desc') || '';
+      if (!q || code.includes(q) || name.includes(q) || desc.includes(q)) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  });
+</script>

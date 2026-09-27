@@ -1,0 +1,341 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'regex')!;
+
+const crumbs = [
+  { name: '文本处理', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '正则表达式在线测试与常用正则大全',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All'
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - 在线Regex匹配高亮, 分组捕获, 正则替换, 常用正则大全 - ${siteConfig.name}`}
+  description={`${currentTool.description} 实时高亮匹配结果，支持标志位配置，内置手机号、邮箱、IP、URL、中文等常用正则表达式大全。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        实时高亮匹配文本、捕获分组信息、支持正则替换测试，预置开发高频使用的正则表达式速查。
+      </p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+      纯前端实时正则运算
+    </span>
+  </div>
+
+  <!-- Workspace -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6">
+    
+    <!-- Regex Input with Flags -->
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <label for="regex-pattern" class="text-xs sm:text-sm font-bold text-slate-800">
+          正则表达式与修饰符 (Regular Expression)
+        </label>
+        <!-- Preset dropdown -->
+        <select id="preset-regex" class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-1.5 text-slate-700 outline-none">
+          <option value="">📚 常用预置正则表达式...</option>
+          <option value="1[3-9]\d{9}">中国手机号码 (11位)</option>
+          <option value="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}">电子邮箱 (Email)</option>
+          <option value="(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)">IPv4 地址</option>
+          <option value="https?:\/\/[^\s]+">HTTP / HTTPS 网址 (URL)</option>
+          <option value="[\u4e00-\u9fa5]+">中文字符 (Chinese)</option>
+          <option value="[1-9]\d{5}(?:18|19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx]">18位身份证号</option>
+          <option value="^\d+$">纯数字串</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-2">
+        <div class="relative flex-1 w-full flex items-center">
+          <span class="absolute left-3 text-slate-400 font-mono text-base">/</span>
+          <input
+            type="text"
+            id="regex-pattern"
+            class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-7 pr-7 py-2.5 font-mono text-sm text-slate-900 outline-none focus:border-indigo-500"
+            placeholder="例如: 1[3-9]\d{9}"
+          />
+          <span class="absolute right-3 text-slate-400 font-mono text-base">/</span>
+        </div>
+
+        <!-- Flags Checklist -->
+        <div class="flex items-center gap-3 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700">
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="flag-g" checked class="rounded text-indigo-600" />
+            <span>g (全局)</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="flag-i" class="rounded text-indigo-600" />
+            <span>i (忽略大小写)</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="flag-m" class="rounded text-indigo-600" />
+            <span>m (多行)</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="flag-s" class="rounded text-indigo-600" />
+            <span>s (点号通配)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match Statistics Bar -->
+    <div id="regex-status" class="px-3.5 py-2 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
+      <span id="match-count-badge" class="font-bold text-slate-700">共匹配到 0 处</span>
+      <span id="regex-error" class="text-rose-600 font-mono"></span>
+    </div>
+
+    <!-- Dual Editor for Test Text & Highlighting -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      
+      <!-- Input Test String -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs text-slate-600">
+          <span class="font-bold">待匹配文本 (Test String)</span>
+          <button type="button" id="btn-fill-regex-sample" class="text-indigo-600 hover:text-indigo-800">
+            加载测试文本
+          </button>
+        </div>
+        <textarea
+          id="regex-test-text"
+          class="w-full p-3 font-mono text-xs sm:text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none focus:border-indigo-500 min-h-[220px]"
+          placeholder="在此输入待匹配测试的多行文本..."
+        ></textarea>
+      </div>
+
+      <!-- Highlighting Preview -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs text-slate-600">
+          <span class="font-bold">实时匹配高亮与捕获</span>
+          <span class="text-slate-400">黄色高亮即为匹配项</span>
+        </div>
+        <div
+          id="regex-highlight-preview"
+          class="w-full p-3 font-mono text-xs sm:text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl min-h-[220px] max-h-[360px] overflow-y-auto whitespace-pre-wrap break-all leading-relaxed"
+        ></div>
+      </div>
+
+    </div>
+
+    <!-- Replace Test Box -->
+    <div class="pt-4 border-t border-slate-200">
+      <h3 class="text-xs font-bold text-slate-800 mb-2">🔄 正则替换测试 (Replace)</h3>
+      <div class="flex flex-col sm:flex-row items-center gap-2 mb-2">
+        <input
+          type="text"
+          id="regex-replace-pattern"
+          class="flex-1 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-800 outline-none"
+          placeholder="替换内容，支持 $1, $2 分组引用..."
+        />
+        <button
+          type="button"
+          id="btn-do-replace"
+          class="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-medium transition-colors"
+        >
+          执行替换
+        </button>
+      </div>
+      <textarea
+        id="regex-replace-output"
+        readonly
+        class="w-full p-3 font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none min-h-[80px]"
+        placeholder="替换后的结果在此呈现..."
+      ></textarea>
+    </div>
+
+  </div>
+
+  <AdBanner format="auto" />
+
+  <!-- SEO Content Guide -->
+  <article class="mt-12 bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs space-y-6 text-slate-700 text-sm md:text-base leading-relaxed">
+    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+      <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+      常用正则表达式速查清单
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs">
+        <div class="font-sans font-bold text-slate-800 mb-1">手机号码验证</div>
+        <div class="bg-white p-2 rounded border border-slate-200 text-indigo-600">^1[3-9]\d{9}$</div>
+        <p class="font-sans text-slate-500 mt-1">匹配中国大陆 11 位合法手机号。</p>
+      </div>
+
+      <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs">
+        <div class="font-sans font-bold text-slate-800 mb-1">电子邮箱验证 (Email)</div>
+        <div class="bg-white p-2 rounded border border-slate-200 text-indigo-600">^[\w.-]+@([\w-]+\.)+[\w-]&#123;2,4&#125;$</div>
+        <p class="font-sans text-slate-500 mt-1">匹配标准的邮箱格式，如 name@example.com。</p>
+      </div>
+
+      <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs">
+        <div class="font-sans font-bold text-slate-800 mb-1">强密码复杂度</div>
+        <div class="bg-white p-2 rounded border border-slate-200 text-indigo-600">^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d\W]&#123;8,&#125;$</div>
+        <p class="font-sans text-slate-500 mt-1">至少8位，包含大写字母、小写字母和数字。</p>
+      </div>
+
+      <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs">
+        <div class="font-sans font-bold text-slate-800 mb-1">中文字符匹配</div>
+        <div class="bg-white p-2 rounded border border-slate-200 text-indigo-600">[\u4e00-\u9fa5]</div>
+        <p class="font-sans text-slate-500 mt-1">匹配 Unicode 范围内的常用汉字字符。</p>
+      </div>
+    </div>
+  </article>
+
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  const patternInput = document.getElementById('regex-pattern');
+  const testInput = document.getElementById('regex-test-text');
+  const highlightPreview = document.getElementById('regex-highlight-preview');
+  const countBadge = document.getElementById('match-count-badge');
+  const errorMsg = document.getElementById('regex-error');
+
+  const flagG = document.getElementById('flag-g');
+  const flagI = document.getElementById('flag-i');
+  const flagM = document.getElementById('flag-m');
+  const flagS = document.getElementById('flag-s');
+
+  function getFlags() {
+    let f = '';
+    if (flagG.checked) f += 'g';
+    if (flagI.checked) f += 'i';
+    if (flagM.checked) f += 'm';
+    if (flagS.checked) f += 's';
+    return f;
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function runRegex() {
+    errorMsg.textContent = '';
+    const pattern = patternInput.value;
+    const text = testInput.value;
+
+    if (!pattern || !text) {
+      highlightPreview.innerHTML = escapeHtml(text || '在此显示高亮结果...');
+      countBadge.textContent = '共匹配到 0 处';
+      return;
+    }
+
+    try {
+      const reg = new RegExp(pattern, getFlags());
+      let count = 0;
+
+      // 避免单字母无 g 死循环
+      if (!flagG.checked) {
+        const match = reg.exec(text);
+        if (match) {
+          count = 1;
+          const start = match.index;
+          const end = start + match[0].length;
+          highlightPreview.innerHTML = 
+            escapeHtml(text.slice(0, start)) +
+            `<mark class="bg-amber-300 text-slate-900 px-0.5 rounded font-bold">${escapeHtml(match[0])}</mark>` +
+            escapeHtml(text.slice(end));
+        } else {
+          highlightPreview.innerHTML = escapeHtml(text);
+        }
+      } else {
+        let html = '';
+        let lastIdx = 0;
+        let match;
+
+        while ((match = reg.exec(text)) !== null) {
+          count++;
+          const matchStart = match.index;
+          const matchEnd = reg.lastIndex;
+          html += escapeHtml(text.slice(lastIdx, matchStart));
+          html += `<mark class="bg-amber-300 text-slate-900 px-0.5 rounded font-bold">${escapeHtml(match[0])}</mark>`;
+          lastIdx = matchEnd;
+
+          // 避免空匹配无限循环
+          if (reg.lastIndex === matchStart) {
+            reg.lastIndex++;
+          }
+        }
+        html += escapeHtml(text.slice(lastIdx));
+        highlightPreview.innerHTML = html;
+      }
+
+      countBadge.textContent = `共匹配到 ${count} 处结果`;
+    } catch (e) {
+      errorMsg.textContent = `语法错误: ${e.message}`;
+      highlightPreview.innerHTML = escapeHtml(text);
+    }
+  }
+
+  patternInput?.addEventListener('input', runRegex);
+  testInput?.addEventListener('input', runRegex);
+  [flagG, flagI, flagM, flagS].forEach(cb => cb?.addEventListener('change', runRegex));
+
+  document.getElementById('preset-regex')?.addEventListener('change', (e) => {
+    if (e.target.value) {
+      patternInput.value = e.target.value;
+      runRegex();
+    }
+  });
+
+  document.getElementById('btn-fill-regex-sample')?.addEventListener('click', () => {
+    patternInput.value = '1[3-9]\\d{9}';
+    testInput.value = `用户张三的手机号是: 13800138000，邮箱是: zhangsan@example.com
+李四的紧急联系电话为: 15912345678。
+客服电话非手机号: 010-88889999。
+王五的最新号码: 18688886666。`;
+    runRegex();
+    window.showToast('已加载测试文本与手机号正则');
+  });
+
+  // Replace
+  document.getElementById('btn-do-replace')?.addEventListener('click', () => {
+    const pattern = patternInput.value;
+    const text = testInput.value;
+    const rep = document.getElementById('regex-replace-pattern')?.value || '';
+    if (!pattern || !text) return;
+    try {
+      const reg = new RegExp(pattern, getFlags());
+      const res = text.replace(reg, rep);
+      document.getElementById('regex-replace-output').value = res;
+      window.showToast('替换完成！');
+    } catch (e) {
+      window.showToast('替换失败: ' + e.message, true);
+    }
+  });
+
+  // 初始加载
+  document.getElementById('btn-fill-regex-sample')?.click();
+</script>

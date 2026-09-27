@@ -1,0 +1,271 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdBanner from '../../components/AdBanner.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { tools, siteConfig } from '../../config/site';
+
+const currentTool = tools.find((t) => t.id === 'url-encoder')!;
+
+const crumbs = [
+  { name: '编码转换', url: '/#category-tabs' },
+  { name: currentTool.name },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'URL 在线编解码与 Query 参数解析器',
+  url: `${siteConfig.url}/${currentTool.slug}`,
+  description: currentTool.description,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'All'
+};
+---
+
+<BaseLayout
+  title={`${currentTool.name} - 在线URL编码解码, Query参数解析表格 - ${siteConfig.name}`}
+  description={`${currentTool.description} 支持 encodeURIComponent 与 encodeURI，自动解析网址中的 Query 参数为清晰键值表格与 JSON。`}
+  keywords={currentTool.keywords}
+  canonical={`/${currentTool.slug}`}
+  schema={webAppSchema}
+>
+  <Breadcrumb items={crumbs} />
+
+  <!-- Header -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          {currentTool.icon}
+        </span>
+        {currentTool.name}
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+        提供标准 URL 编码/解码，智能拆解 URL 协议、域名、路径以及 Query 参数。
+      </p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+      100% 浏览器本地运算
+    </span>
+  </div>
+
+  <!-- Workspace -->
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6">
+    
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <label for="url-input" class="text-xs sm:text-sm font-bold text-slate-800">
+          输入 URL 或 文本
+        </label>
+        <div class="flex items-center gap-2 text-xs">
+          <button type="button" id="btn-sample-url" class="text-indigo-600 hover:text-indigo-800">
+            示例网址
+          </button>
+          <span class="text-slate-300">|</span>
+          <button type="button" id="btn-clear-url" class="text-rose-600 hover:text-rose-800">
+            清空
+          </button>
+        </div>
+      </div>
+      <textarea
+        id="url-input"
+        class="w-full p-3 font-mono text-xs sm:text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none focus:border-indigo-500 min-h-[90px]"
+        placeholder="粘贴完整 URL 或需要编解码的字符串..."
+      ></textarea>
+    </div>
+
+    <!-- Actions Toolbar -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        id="btn-encode-comp"
+        class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors"
+      >
+        参数编码 (encodeURIComponent)
+      </button>
+
+      <button
+        type="button"
+        id="btn-encode-full"
+        class="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium rounded-xl transition-colors"
+      >
+        完整URL编码 (encodeURI)
+      </button>
+
+      <button
+        type="button"
+        id="btn-decode-url"
+        class="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold rounded-xl shadow-2xs transition-colors"
+      >
+        解码 (decodeURIComponent)
+      </button>
+
+      <button
+        type="button"
+        id="btn-parse-query"
+        class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-xl transition-colors ml-auto"
+      >
+        解析 Query 参数
+      </button>
+    </div>
+
+    <!-- Output Box -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between text-xs text-slate-600">
+        <span class="font-bold">转换输出结果</span>
+        <button
+          type="button"
+          id="btn-copy-url-res"
+          class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded font-medium text-xs flex items-center gap-1"
+        >
+          复制结果
+        </button>
+      </div>
+      <textarea
+        id="url-output"
+        readonly
+        class="w-full p-3 font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl resize-y outline-none min-h-[90px]"
+        placeholder="转换结果将在此呈现..."
+      ></textarea>
+    </div>
+
+    <!-- Query Parameters Table (If parsed) -->
+    <div id="query-table-section" class="hidden pt-4 border-t border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-800">📋 URL 查询参数 (Query String) 结构化解析</h3>
+        <button
+          type="button"
+          id="btn-copy-params-json"
+          class="text-xs text-indigo-600 hover:text-indigo-800 font-medium"
+        >
+          复制为 JSON
+        </button>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+            <tr>
+              <th class="p-2.5 w-1/3">参数名 (Key)</th>
+              <th class="p-2.5">参数值 (Value)</th>
+            </tr>
+          </thead>
+          <tbody id="query-table-body" class="divide-y divide-slate-100 font-mono text-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <AdBanner format="auto" />
+
+  <article class="mt-12 bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs space-y-6 text-slate-700 text-sm md:text-base leading-relaxed">
+    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+      <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
+      URL 编码与规范详解
+    </h2>
+    <p>
+      在 Uniform Resource Identifier (URI) 规范（RFC 3986）中，部分字符具有特殊保留语义（如 <code>: / ? # [ ] @ ! $ & ' ( ) * + , ; =</code>）。如果需要在参数中传递这些保留字符、换行或者中文等多字节 Unicode 字符，必须使用百分号编码（Percent-Encoding）将其转换为 <code>%XX</code> 格式。
+    </p>
+  </article>
+
+  <FaqAccordion faqs={currentTool.faqs || []} />
+</BaseLayout>
+
+<script is:inline>
+  const urlIn = document.getElementById('url-input');
+  const urlOut = document.getElementById('url-output');
+  const querySec = document.getElementById('query-table-section');
+  const queryBody = document.getElementById('query-table-body');
+  let currentParamsObj = {};
+
+  document.getElementById('btn-encode-comp')?.addEventListener('click', () => {
+    if (!urlIn.value) return;
+    urlOut.value = encodeURIComponent(urlIn.value);
+    window.showToast('encodeURIComponent 编码成功');
+  });
+
+  document.getElementById('btn-encode-full')?.addEventListener('click', () => {
+    if (!urlIn.value) return;
+    urlOut.value = encodeURI(urlIn.value);
+    window.showToast('encodeURI 编码成功');
+  });
+
+  document.getElementById('btn-decode-url')?.addEventListener('click', () => {
+    if (!urlIn.value) return;
+    try {
+      urlOut.value = decodeURIComponent(urlIn.value);
+      window.showToast('URL 解码成功');
+    } catch (e) {
+      window.showToast('解码失败，请确认编码格式', true);
+    }
+  });
+
+  function parseQueryParams() {
+    const raw = urlIn.value.trim();
+    if (!raw) return;
+    try {
+      let qStr = '';
+      if (raw.includes('?')) {
+        qStr = raw.split('?')[1].split('#')[0];
+      } else if (raw.includes('=')) {
+        qStr = raw;
+      }
+      
+      const params = new URLSearchParams(qStr);
+      queryBody.innerHTML = '';
+      currentParamsObj = {};
+
+      let hasParam = false;
+      for (const [k, v] of params.entries()) {
+        hasParam = true;
+        currentParamsObj[k] = v;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="p-2.5 font-bold text-indigo-700 select-all">${k}</td>
+          <td class="p-2.5 break-all select-all">${v}</td>
+        `;
+        queryBody.appendChild(tr);
+      }
+
+      if (hasParam) {
+        querySec.classList.remove('hidden');
+        window.showToast('Query 参数解析成功！');
+      } else {
+        querySec.classList.add('hidden');
+        window.showToast('未在 URL 中检测到查询参数', true);
+      }
+    } catch (e) {
+      window.showToast('解析失败: ' + e.message, true);
+    }
+  }
+
+  document.getElementById('btn-parse-query')?.addEventListener('click', parseQueryParams);
+
+  document.getElementById('btn-copy-params-json')?.addEventListener('click', () => {
+    window.copyToClipboard(JSON.stringify(currentParamsObj, null, 2), '已复制参数为 JSON！');
+  });
+
+  document.getElementById('btn-sample-url')?.addEventListener('click', () => {
+    urlIn.value = 'https://example.com/search?keyword=在线开发工具&page=1&sort=desc&from=sojson_alternative#section';
+    parseQueryParams();
+    urlOut.value = encodeURI(urlIn.value);
+    window.showToast('已加载示例 URL');
+  });
+
+  document.getElementById('btn-clear-url')?.addEventListener('click', () => {
+    urlIn.value = '';
+    urlOut.value = '';
+    querySec.classList.add('hidden');
+    window.showToast('已清空');
+  });
+
+  document.getElementById('btn-copy-url-res')?.addEventListener('click', () => {
+    window.copyToClipboard(urlOut.value);
+  });
+
+  // 初始填充
+  document.getElementById('btn-sample-url')?.click();
+</script>
