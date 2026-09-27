@@ -35,7 +35,7 @@ export const siteConfig: SiteConfig = {
   name: 'DevTools 极客工具箱',
   title: 'DevTools 极客工具箱 - 在线JSON格式化, 正则测试, 加解密, 开发人员效率工具',
   description: '免费、高效、纯前端安全的在线开发者工具箱。提供 JSON 格式化、JSON 校验、Base64 编解码、MD5/SHA 哈希、URL 编解码、Unix 时间戳转换、正则表达式测试、JWT 调试、文本差异比对、UUID 生成等常用工具。100% 浏览器本地运行，保护您的数据隐私。',
-  url: 'https://devtool.pages.dev', // 部署到 Cloudflare Pages 后的正式域名，可在部署后修改为自定义域名
+  url: 'https://json-tools-49k.pages.dev', // Cloudflare Pages 线上真实生产域名
   author: 'DevTools Team',
   keywords: [
     '开发者工具', 'JSON格式化', 'JSON校验', 'JSON压缩', 'Base64编码解码', 
