@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'http-status')!;
@@ -33,8 +34,8 @@ const httpStatuses = [
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - HTTP常见状态码中文解释与排错清单 - ${siteConfig.name}`}
-  description={`${currentTool.description} 涵盖 1xx 到 5xx 全系列 HTTP 状态码的中文释义、技术细节、典型产生原因与处理规范。`}
+  title="HTTP 状态码速查 - 中文含义与接口排错 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
 >
@@ -50,7 +51,7 @@ const httpStatuses = [
         {currentTool.name}
       </h1>
       <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-        全面覆盖 HTTP 协议 1xx 到 5xx 状态码规范、前后端联调排错与缓存机制说明。
+        查询常用 HTTP 状态码，定位认证、权限、缓存和网关问题。
       </p>
     </div>
   </div>
@@ -92,6 +93,7 @@ const httpStatuses = [
   </div>
 
   <AdBanner format="auto" />
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 

@@ -10,6 +10,7 @@ const crumbs = [{ name: '联系与反馈' }];
   title={`联系我们 - ${siteConfig.name}`}
   description="如果您在工具使用中有任何建议、新增功能诉求或发现了 Bug，欢迎随时通过本页面与我们取得联系。"
   canonical="/contact"
+  noAds={true}
 >
   <Breadcrumb items={crumbs} />
 
@@ -40,28 +41,29 @@ const crumbs = [{ name: '联系与反馈' }];
             <svg class="w-5 h-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
-            <span class="font-mono text-sm font-medium text-slate-800">support@yourdomain.com</span>
+            <a href={`mailto:${siteConfig.contactEmail}`} class="break-all font-mono text-sm font-medium text-indigo-700 hover:underline">{siteConfig.contactEmail}</a>
             <button
               type="button"
-              onclick="window.copyToClipboard('support@yourdomain.com', '已复制联系邮箱！')"
+              data-email={siteConfig.contactEmail}
+              onclick="window.copyToClipboard(this.dataset.email, '已复制联系邮箱！')"
               class="ml-auto text-xs text-indigo-600 hover:text-indigo-800 bg-white px-2 py-1 rounded border border-slate-200"
             >
               复制
             </button>
           </div>
-          <p class="text-xs text-slate-500">（可在实际部署后将上述邮箱替换为您的真实工作邮箱）</p>
+          <p class="text-xs text-slate-500">请提供工具名称、浏览器、脱敏输入、实际结果与预期结果。不要发送真实密码、令牌或客户数据。</p>
         </div>
       </div>
 
       <!-- Quick Feedback Form -->
       <div class="bg-indigo-50/40 p-6 rounded-2xl border border-indigo-100 flex flex-col justify-between">
         <div>
-          <h3 class="font-bold text-slate-900 text-base mb-2">快速在线留言</h3>
-          <p class="text-xs text-slate-500 mb-4">无需注册，直接输入您的反馈，支持一键发送邮件客户端。</p>
+          <h3 class="font-bold text-slate-900 text-base mb-2">邮件反馈草稿</h3>
+          <p class="text-xs text-slate-500 mb-4">填写后打开您设备的邮件客户端；本站不接收在线表单，需在邮件客户端完成发送。</p>
 
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">反馈类型</label>
+              <label for="fb-type" class="block text-xs font-medium text-slate-700 mb-1">反馈类型</label>
               <select id="fb-type" class="w-full text-xs p-2.5 rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-indigo-500">
                 <option value="功能建议">💡 新功能需求建议</option>
                 <option value="Bug提交">🐛 工具 Bug 报告</option>
@@ -70,7 +72,7 @@ const crumbs = [{ name: '联系与反馈' }];
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-700 mb-1">留言内容</label>
+              <label for="fb-content" class="block text-xs font-medium text-slate-700 mb-1">留言内容</label>
               <textarea
                 id="fb-content"
                 rows="4"
@@ -84,12 +86,13 @@ const crumbs = [{ name: '联系与反馈' }];
         <button
           type="button"
           id="fb-submit"
+          data-email={siteConfig.contactEmail}
           class="mt-4 w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition-colors flex items-center justify-center gap-1.5 shadow-md shadow-indigo-600/20"
         >
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
           </svg>
-          提交反馈
+          打开邮件客户端
         </button>
       </div>
     </div>
@@ -106,7 +109,7 @@ const crumbs = [{ name: '联系与反馈' }];
     }
     const subject = encodeURIComponent(`[${type}] 来自 DevTools 工具箱的用户反馈`);
     const body = encodeURIComponent(content);
-    window.location.href = `mailto:support@yourdomain.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${document.getElementById('fb-submit').dataset.email}?subject=${subject}&body=${body}`;
     window.showToast('正在唤起本地邮件客户端...');
   });
 </script>

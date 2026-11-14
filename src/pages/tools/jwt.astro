@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'jwt')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'JWT 令牌在线解码与调试工具 (JSON Web Token)',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线JSON Web Token解析, Header/Payload解码, 过期时间校验 - ${siteConfig.name}`}
-  description={`${currentTool.description} 纯前端本地解码 JWT，保护秘钥隐私，自动解析 exp, iat, nbf 时间戳为清晰人类可读时间并提示有效性。`}
+  title="JWT 解码与过期时间检查 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -150,6 +151,7 @@ const webAppSchema = {
     </div>
   </article>
 
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 

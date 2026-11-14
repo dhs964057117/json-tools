@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'hash')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: '在线散列哈希计算 (MD5 / SHA-256 / SHA-1 / SHA-512)',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线MD5加密, SHA256计算, 哈希对比校验 - ${siteConfig.name}`}
-  description={`${currentTool.description} 基于原生 Web Crypto API 极速计算，支持 16/32 位 MD5、SHA-1、SHA-256、SHA-512、HMAC，带对比校验工具。`}
+  title="MD5 / SHA 哈希计算与摘要比对 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -253,6 +254,7 @@ const webAppSchema = {
     </div>
   </article>
 
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 

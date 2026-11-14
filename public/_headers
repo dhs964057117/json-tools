@@ -5,7 +5,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 # 静态资源长期缓存
-/assets/*
+/_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
 # Favicon 和公共图标
@@ -26,3 +26,10 @@
 /sitemap-index.xml
   Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=3600
+
+/sitemap-0.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/404.html
+  X-Robots-Tag: noindex

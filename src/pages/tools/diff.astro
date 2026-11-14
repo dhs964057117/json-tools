@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'diff')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: '在线文本差异比对工具 (Text Diff)',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线代码文本差异对比, 标红标绿差异分析 - ${siteConfig.name}`}
-  description={`${currentTool.description} 精确识别文本与代码新增、删除与修改，高亮显示变动行，支持忽略空格与空行。`}
+  title="文本差异比对 - 逐行比较代码与配置 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -67,7 +68,7 @@ const webAppSchema = {
 
         <label class="flex items-center gap-1 text-slate-600 ml-2 cursor-pointer select-none">
           <input type="checkbox" id="chk-ignore-space" class="rounded text-indigo-600" />
-          <span>忽略首尾空白</span>
+          <span>忽略行尾空白</span>
         </label>
       </div>
 
@@ -128,10 +129,11 @@ const webAppSchema = {
       文本与代码比对（Diff）最佳实践
     </h2>
     <p>
-      在版本控制系统（如 Git）、线上接口响应验证与配置文件审查中，快速比对文本差异是程序员的基本功。本工具基于 Myers 经典 Diff 差异算法，提供逐行精确对比，便于发现哪怕一个标点符号的细微改动。
+      在版本控制系统（如 Git）、线上接口响应验证与配置文件审查中，快速比对文本差异是程序员的基本功。本工具基于最长公共子序列（LCS）逐行对比算法，提供逐行精确对比，便于发现哪怕一个标点符号的细微改动。
     </p>
   </article>
 
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 
@@ -189,6 +191,10 @@ const webAppSchema = {
       return;
     }
 
+    if ((t1.split('\n').length + 1) * (t2.split('\n').length + 1) > 2_000_000) {
+      window.showToast('文本行数过多，请分段比较或使用本地 diff 工具', true);
+      return;
+    }
     const diff = computeLineDiff(t1, t2, ignoreSpace);
     let addedCount = 0;
     let removedCount = 0;

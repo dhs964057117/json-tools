@@ -141,8 +141,15 @@ const webAppSchema = {
         </button>
       </div>
 
-      <!-- Auxiliary Actions -->
+      <!-- Auxiliary Actions & Height presets -->
       <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
+          <span class="text-slate-400 text-[10px] pl-1 select-none">高度:</span>
+          <button type="button" class="btn-quick-height px-1.5 py-0.5 rounded text-[11px] text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition-colors" data-height="380">紧凑</button>
+          <button type="button" class="btn-quick-height px-1.5 py-0.5 rounded text-[11px] text-indigo-600 font-semibold bg-indigo-50 transition-colors" data-height="480">标准</button>
+          <button type="button" class="btn-quick-height px-1.5 py-0.5 rounded text-[11px] text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition-colors" data-height="650">大屏</button>
+        </div>
+
         <button
           type="button"
           id="btn-sample"
@@ -162,20 +169,20 @@ const webAppSchema = {
     </div>
 
     <!-- Error/Notice Bar -->
-    <div id="json-status-bar" class="hidden px-4 py-2 text-xs flex items-center justify-between border-b">
+    <div id="json-status-bar" class="hidden px-4 py-2 text-xs flex items-center justify-between border-b shrink-0">
       <span id="json-status-msg" class="font-mono"></span>
       <span id="json-status-time" class="text-slate-400"></span>
     </div>
 
-    <!-- Dual Editor Workspace -->
-    <div id="editor-workspace" class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200" style="min-height: 420px;">
+    <!-- Dual Editor Workspace (严格限制固定高度与内部滚动，杜绝撑大网页) -->
+    <div id="editor-workspace" class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden" style="height: 480px;">
       
       <!-- Left Panel: Input Area -->
-      <div class="flex flex-col h-full bg-white relative">
-        <div class="px-4 py-2 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+      <div class="flex flex-col h-full bg-white relative overflow-hidden">
+        <div class="px-4 py-2 shrink-0 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span class="font-semibold text-slate-700 flex items-center gap-1.5">
-            <span>输入 JSON 或待处理文本</span>
-            <span class="text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.2 rounded font-normal">支持上下拖拽</span>
+            <span>输入待处理 JSON 文本</span>
+            <span class="text-[10px] text-slate-500 bg-slate-100 border border-slate-200 px-1.5 py-0.2 rounded font-normal">内部滚动</span>
           </span>
           <div class="flex items-center gap-3">
             <span id="input-stats" class="font-mono text-slate-400">0 字符 / 0 行</span>
@@ -194,16 +201,15 @@ const webAppSchema = {
         </div>
         <textarea
           id="json-input"
-          class="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-y outline-none leading-relaxed placeholder-slate-400 transition-all"
-          style="min-height: 380px; height: 100%; box-sizing: border-box;"
+          class="flex-1 min-h-0 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-none outline-none leading-relaxed placeholder-slate-400 overflow-y-auto"
           placeholder="在此处粘贴 JSON 数据，或点击右上角「填充示例」..."
           spellcheck="false"
         ></textarea>
       </div>
 
       <!-- Right Panel: Output Area -->
-      <div class="flex flex-col h-full bg-slate-50/40 relative">
-        <div class="px-3 sm:px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="flex flex-col h-full bg-slate-50/40 relative overflow-hidden">
+        <div class="px-3 sm:px-4 py-2 shrink-0 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <!-- View Modes -->
           <div class="flex items-center gap-1">
             <span class="font-semibold text-slate-700 mr-1 hidden sm:inline">处理结果:</span>
@@ -289,12 +295,12 @@ const webAppSchema = {
           </div>
         </div>
 
-        <!-- Output Views Container -->
-        <div id="output-viewport" class="flex-1 w-full relative overflow-hidden" style="min-height: 380px;">
+        <!-- Output Views Container (严格充满父容器并在内部滚动) -->
+        <div id="output-viewport" class="flex-1 min-h-0 w-full relative overflow-hidden">
           <!-- Tree Interactive View (Default) -->
           <div
             id="json-tree-wrapper"
-            class="w-full h-full p-4 overflow-auto font-mono text-xs sm:text-sm text-slate-800 select-text"
+            class="w-full h-full p-4 overflow-y-auto overflow-x-auto font-mono text-xs sm:text-sm text-slate-800 select-text"
           >
             <div id="json-tree-content" class="json-tree-root"></div>
           </div>
@@ -302,7 +308,7 @@ const webAppSchema = {
           <!-- Plain Textarea View -->
           <textarea
             id="json-output"
-            class="hidden w-full h-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-none outline-none leading-relaxed placeholder-slate-400"
+            class="hidden w-full h-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-none outline-none leading-relaxed placeholder-slate-400 overflow-y-auto"
             readonly
             placeholder="格式化或转换后的结果将在此实时呈现..."
             spellcheck="false"
@@ -315,15 +321,15 @@ const webAppSchema = {
     <!-- Bottom Height Drag Handle Bar -->
     <div
       id="editor-resize-bar"
-      class="w-full py-1.5 bg-slate-100/90 hover:bg-indigo-100/80 border-t border-slate-200 cursor-ns-resize flex items-center justify-center gap-2 text-slate-400 hover:text-indigo-600 transition-all select-none group"
-      title="按住鼠标上下拖拽自由放大缩小输入框与输出区，双击恢复默认高度"
+      class="w-full py-2 bg-slate-100 hover:bg-indigo-100 border-t border-slate-200 cursor-ns-resize flex items-center justify-center gap-2 text-slate-500 hover:text-indigo-700 transition-all select-none group"
+      title="按住鼠标上下拖拽自由放大缩小高度，双击重置为 480px"
     >
       <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
       </svg>
       <div class="w-14 h-1 rounded-full bg-slate-300 group-hover:bg-indigo-500 transition-colors"></div>
-      <span class="text-[11px] font-medium font-sans text-slate-500 group-hover:text-indigo-700">上下拖动调整高度</span>
-      <span id="current-height-badge" class="text-[10px] font-mono text-slate-400 group-hover:text-indigo-500">420px</span>
+      <span class="text-[11px] font-medium font-sans">按住上下拖动调整高度</span>
+      <span id="current-height-badge" class="text-[10px] font-mono text-indigo-600 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-100">480px</span>
     </div>
 
     <!-- Bottom Status Stats -->
@@ -591,16 +597,38 @@ const webAppSchema = {
   // ==========================================
   // 1. 高度自由拉伸拖动调节 (Resize Logic)
   // ==========================================
-  const DEFAULT_EDITOR_HEIGHT = 420;
-  const MIN_EDITOR_HEIGHT = 260;
-  const MAX_EDITOR_HEIGHT = 1600;
+  const DEFAULT_EDITOR_HEIGHT = 480;
+  const MIN_EDITOR_HEIGHT = 320;
+  const MAX_EDITOR_HEIGHT = 850;
 
   function applyWorkspaceHeight(height, save = true) {
     const clamped = Math.max(MIN_EDITOR_HEIGHT, Math.min(MAX_EDITOR_HEIGHT, Math.round(height)));
-    if (editorWorkspace) editorWorkspace.style.minHeight = `${clamped}px`;
-    if (inputEl) inputEl.style.minHeight = `${clamped - 40}px`;
-    if (outputViewport) outputViewport.style.minHeight = `${clamped - 40}px`;
-    if (currentHeightBadge) currentHeightBadge.textContent = `${clamped}px`;
+    
+    if (editorWorkspace) {
+      editorWorkspace.style.height = `${clamped}px`;
+      // 清空可能残留的 minHeight / maxHeight，避免外部冲突
+      editorWorkspace.style.minHeight = '';
+      editorWorkspace.style.maxHeight = '';
+    }
+    
+    // 清空子容器的 minHeight，由 CSS flex-1 min-h-0 自然填满高度并出现内部滚动条
+    if (inputEl) inputEl.style.minHeight = '';
+    if (outputViewport) outputViewport.style.minHeight = '';
+
+    if (currentHeightBadge) {
+      currentHeightBadge.textContent = `${clamped}px`;
+    }
+
+    // 联动高亮高度预设按钮
+    document.querySelectorAll('.btn-quick-height').forEach((btn) => {
+      const btnH = parseInt(btn.dataset.height || '0', 10);
+      if (Math.abs(btnH - clamped) <= 20) {
+        btn.className = 'btn-quick-height px-1.5 py-0.5 rounded text-[11px] text-indigo-600 font-semibold bg-indigo-50 border border-indigo-200 transition-colors shadow-2xs';
+      } else {
+        btn.className = 'btn-quick-height px-1.5 py-0.5 rounded text-[11px] text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition-colors';
+      }
+    });
+
     if (save) {
       try {
         localStorage.setItem('devtools_json_editor_height', String(clamped));
@@ -609,19 +637,30 @@ const webAppSchema = {
     return clamped;
   }
 
-  // 从本地存储读取上次用户拖拽保存的高度
+  // 预设高度按钮点击监听 (紧凑 380px, 标准 480px, 大屏 650px)
+  document.querySelectorAll('.btn-quick-height').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetH = parseInt(btn.dataset.height || '480', 10);
+      applyWorkspaceHeight(targetH, true);
+      window.showToast(`工作区高度已设为 ${targetH}px`);
+    });
+  });
+
+  // 从本地存储读取上次保存的高度，且必须经过合法区间校验 [320, 850]，异常值强制重置为 480px
   try {
     const savedHeight = localStorage.getItem('devtools_json_editor_height');
-    if (savedHeight && !isNaN(Number(savedHeight))) {
-      applyWorkspaceHeight(Number(savedHeight), false);
+    const parsed = Number(savedHeight);
+    if (savedHeight && !isNaN(parsed) && parsed >= MIN_EDITOR_HEIGHT && parsed <= MAX_EDITOR_HEIGHT) {
+      applyWorkspaceHeight(parsed, false);
     } else {
-      applyWorkspaceHeight(DEFAULT_EDITOR_HEIGHT, false);
+      applyWorkspaceHeight(DEFAULT_EDITOR_HEIGHT, true);
     }
   } catch (err) {
     applyWorkspaceHeight(DEFAULT_EDITOR_HEIGHT, false);
   }
 
-  // 底部拖动条鼠标按住拉拽
+  // 底部拖动条鼠标按住上下平滑拖动
   if (resizeBar) {
     let isDragging = false;
     let startY = 0;
@@ -630,7 +669,7 @@ const webAppSchema = {
     resizeBar.addEventListener('mousedown', (e) => {
       isDragging = true;
       startY = e.clientY;
-      startHeight = inputEl ? inputEl.offsetHeight + 40 : editorWorkspace.offsetHeight;
+      startHeight = editorWorkspace ? editorWorkspace.offsetHeight : DEFAULT_EDITOR_HEIGHT;
       document.body.style.cursor = 'ns-resize';
       document.body.style.userSelect = 'none';
       e.preventDefault();
@@ -647,37 +686,15 @@ const webAppSchema = {
       isDragging = false;
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
-      const finalH = inputEl ? inputEl.offsetHeight + 40 : editorWorkspace.offsetHeight;
+      const finalH = editorWorkspace ? editorWorkspace.offsetHeight : DEFAULT_EDITOR_HEIGHT;
       applyWorkspaceHeight(finalH, true);
     });
 
-    // 双击重置为默认高度 420px
+    // 双击重置为标准默认高度 480px
     resizeBar.addEventListener('dblclick', () => {
       applyWorkspaceHeight(DEFAULT_EDITOR_HEIGHT, true);
-      window.showToast('已重置为默认高度 (420px)');
+      window.showToast('已重置为标准默认高度 (480px)');
     });
-  }
-
-  // 监听左侧 textarea 的原生右下角 resize 拖拽，联动调整右侧输出框高度
-  if (window.ResizeObserver && inputEl) {
-    let resizeTimer = null;
-    const ro = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const newH = entry.contentRect.height + 40;
-        if (outputViewport && Math.abs(outputViewport.offsetHeight - newH) > 5) {
-          outputViewport.style.minHeight = `${newH - 40}px`;
-          if (editorWorkspace) editorWorkspace.style.minHeight = `${newH}px`;
-          if (currentHeightBadge) currentHeightBadge.textContent = `${Math.round(newH)}px`;
-          clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(() => {
-            try {
-              localStorage.setItem('devtools_json_editor_height', String(Math.round(newH)));
-            } catch (err) {}
-          }, 300);
-        }
-      }
-    });
-    ro.observe(inputEl);
   }
 
   // ==========================================
@@ -721,6 +738,39 @@ const webAppSchema = {
       const itemCount = keys.length;
       const openChar = isArray ? '[' : '{';
       const closeChar = isArray ? ']' : '}';
+
+      // 如果是空对象 {} 或空数组 []，直接单行紧凑显示
+      if (itemCount === 0) {
+        const emptyLine = document.createElement('div');
+        emptyLine.className = 'json-line select-text pl-5';
+
+        if (key !== null) {
+          const keySpan = document.createElement('span');
+          keySpan.className = 'json-key';
+          keySpan.textContent = `"${key}"`;
+          emptyLine.appendChild(keySpan);
+
+          const colonSpan = document.createElement('span');
+          colonSpan.className = 'json-colon';
+          colonSpan.textContent = ': ';
+          emptyLine.appendChild(colonSpan);
+        }
+
+        const emptyBracket = document.createElement('span');
+        emptyBracket.className = 'json-bracket font-bold text-slate-700';
+        emptyBracket.textContent = isArray ? '[]' : '{}';
+        emptyLine.appendChild(emptyBracket);
+
+        if (!isLast) {
+          const comma = document.createElement('span');
+          comma.className = 'json-comma';
+          comma.textContent = ',';
+          emptyLine.appendChild(comma);
+        }
+
+        nodeEl.appendChild(emptyLine);
+        return nodeEl;
+      }
 
       // 1. 节点头部行
       const headerLine = document.createElement('div');
@@ -780,19 +830,12 @@ const webAppSchema = {
       const childrenBox = document.createElement('div');
       childrenBox.className = 'json-children json-indent-line';
 
-      if (itemCount === 0) {
-        const emptyHint = document.createElement('div');
-        emptyHint.className = 'text-slate-400 text-xs italic py-0.5';
-        emptyHint.textContent = '(空)';
-        childrenBox.appendChild(emptyHint);
-      } else {
-        keys.forEach((childKey, idx) => {
-          const childVal = val[childKey];
-          const isChildLast = idx === itemCount - 1;
-          const childNode = buildJsonNode(childVal, isArray ? null : childKey, isChildLast, level + 1);
-          childrenBox.appendChild(childNode);
-        });
-      }
+      keys.forEach((childKey, idx) => {
+        const childVal = val[childKey];
+        const isChildLast = idx === itemCount - 1;
+        const childNode = buildJsonNode(childVal, isArray ? null : childKey, isChildLast, level + 1);
+        childrenBox.appendChild(childNode);
+      });
       nodeEl.appendChild(childrenBox);
 
       // 3. 闭合括号行
@@ -823,6 +866,9 @@ const webAppSchema = {
       };
       toggleBtn.addEventListener('click', toggleCollapse);
       collapsedTag.addEventListener('click', toggleCollapse);
+      openBracket.addEventListener('click', toggleCollapse);
+      closeBracket.addEventListener('click', toggleCollapse);
+      collapsedClose.addEventListener('click', toggleCollapse);
 
       // 括号配对高亮：悬停开括号或闭括号时，配对高亮
       const highlightPair = () => {

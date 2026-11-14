@@ -9,20 +9,20 @@ const hotTools = tools.filter((t) => t.isHot);
 
 const homeFaqs = [
   {
-    q: 'DevTools 极客工具箱与传统的在线工具网站（如 SOJSON）有什么核心区别？',
-    a: '传统工具站往往依赖后端服务器处理，可能存在慢速网络等待、接口记录用户敏感数据甚至商业代码泄漏的隐患。DevTools 采用现代前端架构，所有算法完全在您本机的浏览器环境执行，数据零上传，同时无弹窗干扰，响应速度达到毫秒级。'
+    q: '本站适合解决哪些开发任务？',
+    a: '可以校验和整理接口 JSON、处理 Base64 与 URL 参数、对照日志时间、测试正则或比较配置。每个工具附操作步骤、输入输出示例和适用边界；使用指南进一步解释常见的编码与时区错误。'
   },
   {
     q: '本站工具完全免费吗？未来会收费吗？',
-    a: '本站所有工具永久免费向全球开发者开放，无需注册、无需下载任何客户端，打开网页即可直接使用。'
+    a: '本站现有工具免费使用，无需注册或下载客户端。服务范围如有调整，会在网站上说明。'
   },
   {
-    q: '在公司内网或处理涉密商业数据时可以使用本工具吗？',
-    a: '完全可以！您可以在浏览器开发者工具（F12）的 Network（网络）面板中监督，在进行 JSON 格式化、文本加解密、Base64 转换时没有任何数据请求发出。您甚至可以在断开网络后继续流畅使用已打开的工具页面。'
+    q: '工具会上传我的输入吗？',
+    a: '工具不会主动将输入文本或图片上传，计算在当前浏览器完成。网页加载、托管与第三方服务仍可能产生网络请求，详见隐私政策。处理受限数据时，请遵守所在组织的数据管理要求。'
   },
   {
     q: '遇到工具转换报错或有新工具需求该如何反馈？',
-    a: '您可以通过页面底部的“联系我们”页面提交工单或发送邮件，我们的开发团队会第一时间为您排查并评估新增需求。'
+    a: '在联系反馈页发送邮件，附工具名称、浏览器、脱敏输入、预期结果和实际结果。页面提供邮件草稿入口；邮件需在您的客户端中发送。'
   }
 ];
 ---
@@ -36,7 +36,7 @@ const homeFaqs = [
   <section class="py-8 md:py-14 text-center">
     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold mb-6">
       <span class="flex h-2 w-2 rounded-full bg-indigo-600 animate-pulse"></span>
-      全新升级 · 极速安全 · 纯前端本地运算
+      12 款开发工具 · 操作示例 · 排错指南
     </div>
 
     <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
@@ -48,7 +48,7 @@ const homeFaqs = [
 
     <p class="mt-4 text-sm sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
       涵盖 JSON 格式化、Base64 编解码、哈希校验、Unix 时间戳、正则测试等常用利器。
-      <strong class="text-slate-800">100% 浏览器沙箱运算，数据绝不上传服务器</strong>，保护您的商业机密与隐私安全。
+      <strong class="text-slate-800">工具输入在浏览器本地处理</strong>，每项功能附可核对的示例与限制说明。
     </p>
 
     <!-- Quick Action / Search Bar Trigger in Hero -->
@@ -75,25 +75,25 @@ const homeFaqs = [
         <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
         </svg>
-        <span>零数据上传 (本地运算)</span>
+        <span>工具输入本地处理</span>
       </div>
       <div class="flex items-center gap-1.5">
         <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
         </svg>
-        <span>Cloudflare 边缘极速托管</span>
+        <span>输入输出示例可复现</span>
       </div>
       <div class="flex items-center gap-1.5">
         <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
         </svg>
-        <span>开箱即用，永久免费</span>
+        <span>无需注册，免费使用</span>
       </div>
     </div>
   </section>
 
   <!-- Google AdSense Top Banner -->
-  <AdBanner format="horizontal" label="赞助商支持" />
+  <AdBanner format="horizontal" label="广告" />
 
   <!-- Hot Tools Highlight Section -->
   <section class="mt-8 mb-12">
@@ -149,13 +149,13 @@ const homeFaqs = [
   </section>
 
   <!-- Google AdSense Mid Banner -->
-  <AdBanner format="auto" label="精彩推荐" />
+  <AdBanner format="auto" label="广告" />
 
   <!-- Why Choose DevTools Section (SEO Content Boost) -->
   <section class="my-16 bg-white rounded-3xl p-8 md:p-12 border border-slate-200/80 shadow-xs">
     <div class="text-center max-w-2xl mx-auto mb-10">
       <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">为什么选择 DevTools 极客工具箱？</h2>
-      <p class="text-sm text-slate-500 mt-2">汲取传统工具站优点，以现代安全标准打造纯净体验</p>
+      <p class="text-sm text-slate-500 mt-2">围绕接口联调、数据转换和配置检查，帮助您核对结果</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -163,9 +163,9 @@ const homeFaqs = [
         <div class="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xl">
           🛡️
         </div>
-        <h3 class="text-lg font-bold text-slate-800">企业级安全沙箱</h3>
+        <h3 class="text-lg font-bold text-slate-800">本地处理输入</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          市面上的在线工具很多在服务端打印或存储请求参数。DevTools 从底层架构杜绝了这一隐患，所有操作完全限制在当前浏览器的 JavaScript 引擎沙箱内，不发网络请求。
+          JSON、编码转换、摘要计算等工具在当前浏览器执行，不会主动上传输入。网站请求与第三方服务的数据处理说明可在隐私政策中查看。
         </p>
       </div>
 
@@ -173,9 +173,9 @@ const homeFaqs = [
         <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xl">
           🚀
         </div>
-        <h3 class="text-lg font-bold text-slate-800">Cloudflare 全球边缘分发</h3>
+        <h3 class="text-lg font-bold text-slate-800">结果可核对</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          整站构建为纯静态现代 Web 页面，依托 Cloudflare Pages 遍布全球 300+ 城市的 Anycast CDN 节点加速，无论您身处何地，均可实现亚秒级加载与极低首屏延迟。
+          每个工具提供具体的输入输出示例和操作步骤，标明支持范围。遇到单位、时区、字符编码或类型推断问题时，可以按说明逐项排查。
         </p>
       </div>
 
@@ -191,6 +191,15 @@ const homeFaqs = [
     </div>
   </section>
 
+  <section class="my-12 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 sm:p-8">
+    <div class="flex flex-wrap justify-between gap-3 items-center"><h2 class="text-xl font-bold">从具体问题开始</h2><a href="/guides/" class="text-sm font-semibold text-indigo-700 hover:underline">全部使用指南 →</a></div>
+    <div class="grid md:grid-cols-3 gap-5 mt-6">
+      <a href="/guides/json-validation/" class="block rounded-xl border border-slate-200 bg-white p-5"><h3 class="font-bold">JSON 格式化为什么报错？</h3><p class="mt-2 text-sm leading-7 text-slate-600">检查引号、尾随逗号、字符串转义和长整数，核对数据是否发生变化。</p></a>
+      <a href="/guides/base64-url-safe/" class="block rounded-xl border border-slate-200 bg-white p-5"><h3 class="font-bold">Base64 参数为什么丢了加号？</h3><p class="mt-2 text-sm leading-7 text-slate-600">区分 UTF-8、Base64URL 与 URL 参数编码，复现加号变空格的问题。</p></a>
+      <a href="/guides/unix-timezone/" class="block rounded-xl border border-slate-200 bg-white p-5"><h3 class="font-bold">日志时间为什么差八小时？</h3><p class="mt-2 text-sm leading-7 text-slate-600">明确秒与毫秒、UTC 与北京时间，检查 JWT 和调度器的时间约定。</p></a>
+    </div>
+  </section>
+
   <!-- Global FAQ Section (Emits FAQPage Schema.org for Google Search) -->
   <FaqAccordion faqs={homeFaqs} title="常见问题解答与技术说明" />
 </BaseLayout>
@@ -198,7 +207,7 @@ const homeFaqs = [
 <script is:inline>
   // 分类 Tab 切换交互
   const tabs = document.querySelectorAll('.category-tab');
-  const items = document.querySelectorAll('.tool-grid-item');
+  const gridItems = document.querySelectorAll('.tool-grid-item');
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -212,7 +221,7 @@ const homeFaqs = [
       tab.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
       tab.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
 
-      items.forEach((item) => {
+      gridItems.forEach((item) => {
         if (selected === 'all' || item.dataset.category === selected) {
           item.style.display = 'block';
         } else {

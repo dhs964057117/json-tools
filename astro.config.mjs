@@ -6,7 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   // 生产环境正式自定义域名
   site: 'https://json.suanss.com',
-  integrations: [sitemap()],
+  trailingSlash: 'always',
+  integrations: [sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/404') })],
   vite: {
     plugins: [tailwindcss()]
   }

@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'base64')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Base64 在线编解码与图片转换工具',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线UTF-8文本Base64转换, 图片转DataURI - ${siteConfig.name}`}
-  description={`${currentTool.description} 完美支持中文不乱码，支持 URL Safe Base64，图片一键转 Base64 并在浏览器端实时预览。`}
+  title="Base64 编解码与图片转 Data URI | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -42,7 +43,7 @@ const webAppSchema = {
         {currentTool.name}
       </h1>
       <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-        支持 UTF-8 文本（中文/Emoji 不乱码）、URL-Safe Base64 编码解码，支持本地图片转 Base64 DataURI 与反向预览。
+        支持 UTF-8 文本（中文/Emoji 不乱码）、URL-Safe Base64 编码解码，支持本地图片转 Base64 DataURI 与本地预览。
       </p>
     </div>
     <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
@@ -217,6 +218,7 @@ const webAppSchema = {
     </div>
   </article>
 
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 

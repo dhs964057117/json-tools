@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'generator')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: '随机高强度密码与 UUID 批量生成器',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线强密码生成, UUID v4批量生成 - ${siteConfig.name}`}
-  description={`${currentTool.description} 基于浏览器原生 CSPRNG 加密真随机数，支持自定义密码长度、特殊字符、大写小写，支持 UUID 批量生成。`}
+  title="随机密码与 UUID v4 生成器 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -42,7 +43,7 @@ const webAppSchema = {
         {currentTool.name}
       </h1>
       <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-        基于原生 CSPRNG 硬件随机熵源生成企业级高强度密码与标准 UUID v4，保障绝对安全。
+        使用浏览器 Web Crypto 随机源生成密码候选值与 UUID v4，支持长度、字符集和输出格式设置。
       </p>
     </div>
     <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
@@ -52,7 +53,7 @@ const webAppSchema = {
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    
+
     <!-- Tool 1: Password Generator -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -194,10 +195,18 @@ const webAppSchema = {
     </p>
   </article>
 
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 
 <script is:inline>
+  function randomIndex(max) {
+    const buffer = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    do { window.crypto.getRandomValues(buffer); } while (buffer[0] >= limit);
+    return buffer[0] % max;
+  }
+
   // Password Generator
   function generatePassword() {
     const len = parseInt(document.getElementById('pwd-length').value, 10);
@@ -221,11 +230,9 @@ const webAppSchema = {
 
     if (!chars) chars = 'abcdefghijklmnopqrstuvwxyz';
 
-    const array = new Uint32Array(len);
-    window.crypto.getRandomValues(array);
     let pwd = '';
     for (let i = 0; i < len; i++) {
-      pwd += chars[array[i] % chars.length];
+      pwd += chars[randomIndex(chars.length)];
     }
     document.getElementById('pwd-output').value = pwd;
   }
@@ -250,14 +257,14 @@ const webAppSchema = {
 
   // UUID Generator
   function generateUUID() {
-    const count = parseInt(document.getElementById('uuid-count').value, 10);
+    const count = Math.min(1000, Math.max(1, parseInt(document.getElementById('uuid-count').value, 10) || 1));
     const uppercase = document.getElementById('uuid-uppercase').checked;
     const noHyphen = document.getElementById('uuid-no-hyphen').checked;
 
     const list = [];
     for (let i = 0; i < count; i++) {
       let u = window.crypto.randomUUID ? window.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-        const r = Math.random() * 16 | 0;
+        const r = randomIndex(16);
         const v = c === 'x' ? r : (r & 0x3 | 0x8);
         return v.toString(16);
       });

@@ -2,71 +2,26 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { siteConfig } from '../config/site';
-
-const crumbs = [{ name: '关于本站' }];
 ---
 
-<BaseLayout
-  title={`关于本站 - ${siteConfig.name}`}
-  description="了解 DevTools 极客工具箱的创立初衷、核心架构与安全设计理念。为您打造纯本地运算、零延迟、无广告污染的高效开发者利器。"
-  canonical="/about"
->
-  <Breadcrumb items={crumbs} />
-
-  <div class="max-w-4xl mx-auto bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-xs">
-    <div class="border-b border-slate-100 pb-6 mb-8">
-      <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-3 py-1 rounded-full">
-        关于我们
-      </span>
-      <h1 class="text-3xl font-extrabold text-slate-900 mt-3">关于 {siteConfig.name}</h1>
-      <p class="text-sm text-slate-500 mt-2">专为提升全球工程师日常开发效率而生的现代化工具箱</p>
+<BaseLayout title={`关于本站 - ${siteConfig.name}`} description="了解 DevTools 的工具范围、内容维护方式、结果核对方法与反馈渠道。围绕接口联调和数据转换提供浏览器本地工具及实操指南。" canonical="/about/" noAds={true}>
+  <Breadcrumb items={[{ name: '关于本站' }]} />
+  <article class="max-w-4xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 sm:p-10">
+    <p class="text-sm font-semibold text-indigo-600">关于本站</p>
+    <h1 class="mt-3 text-3xl font-bold">{siteConfig.name}</h1>
+    <div class="reading">
+      <h2>我们提供什么</h2>
+      <p>本站面向需要检查接口响应、处理编码、对照日志时间和整理配置的开发者。工具包括 JSON 格式化、Base64、URL 编解码、时间戳、正则、哈希、JWT 解码、文本对比、随机密码与 UUID、HTML 实体、CRON 及 HTTP 状态码查询。</p>
+      <p>工具输入在当前浏览器处理，无需注册。页面加载与托管服务仍会产生常规网络请求；数据处理范围见<a href="/privacy/">隐私政策</a>。</p>
+      <h2>工具和说明一起维护</h2>
+      <p>每个工具列出操作步骤、可复现的输入输出和限制。使用指南围绕具体故障展开，例如 JSON 长整数、Base64 查询参数和时区偏差。引用 RFC、Web 标准和官方技术文档，帮助您进一步核对规则。</p>
+      <p>页面只说明当前实现的能力。JWT 解码不验证签名，类型生成只是样本草稿，CRON 页面仅支持五字段数字语法。这些边界会显示在对应工具页中。</p>
+      <h2>发现问题时如何反馈</h2>
+      <p>本站由网站维护者持续维护。发现示例不符、算法错误或说明不清时，请通过<a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>联系。反馈中请包含工具地址、浏览器、脱敏输入、预期结果与实际结果，以便定位和修正。</p>
+      <p>不需要发送真实密码、客户记录或正式环境令牌。我们会根据可复现的问题修改工具和文档；指南的更新日期反映内容修改，具体结果仍需结合业务场景核对。</p>
+      <h2>服务与广告</h2>
+      <p>现有工具免费使用。本站计划通过广告支持运行，当前广告展示状态及第三方服务说明见隐私政策。本站与 Google、Cloudflare 及文中引用的技术标准组织没有隶属关系。</p>
+      <p><a href="/guides/">阅读使用指南</a> · <a href="/contact/">联系反馈</a> · <a href="/terms/">服务条款</a></p>
     </div>
-
-    <div class="space-y-8 text-slate-700 leading-relaxed text-sm md:text-base">
-      <section>
-        <h2 class="text-xl font-bold text-slate-900 mb-3">我们的初衷</h2>
-        <p>
-          在日常的软件研发、测试与接口联调工作中，开发人员经常需要频繁地格式化 JSON、解码 Base64、转换时间戳、测试正则表达式以及比对代码差异。然而，许多传统的在线工具站往往存在着网页加载慢、弹窗广告繁杂、甚至可能在后端偷录用户敏感接口 Token 和商业数据等痛点。
-        </p>
-        <p class="mt-3">
-          <strong>{siteConfig.name}</strong> 的诞生正是为了解决这些问题：我们采用现代化的前端架构，将所有工具重构为<strong>完全在浏览器前端本地执行</strong>，兼顾极致的加载速度、清爽的交互界面和 100% 的数据安全性。
-        </p>
-      </section>
-
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
-        <div class="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
-          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold mb-3">
-            ⚡
-          </div>
-          <h3 class="font-bold text-slate-900 text-base">极速毫秒级响应</h3>
-          <p class="text-xs text-slate-600 mt-2">基于纯静态生成与 Cloudflare 全球 CDN 边缘网络，随时随地秒级打开。</p>
-        </div>
-
-        <div class="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
-          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold mb-3">
-            🔒
-          </div>
-          <h3 class="font-bold text-slate-900 text-base">绝对数据隐私</h3>
-          <p class="text-xs text-slate-600 mt-2">文本和密钥直接在您本地的 JavaScript 沙箱中计算，永不向服务端发送任何有效载荷。</p>
-        </div>
-
-        <div class="p-5 rounded-2xl bg-violet-50/60 border border-violet-100">
-          <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold mb-3">
-            ✨
-          </div>
-          <h3 class="font-bold text-slate-900 text-base">现代简洁设计</h3>
-          <p class="text-xs text-slate-600 mt-2">告别臃肿杂乱的旧式界面，提供直观的深色/浅色视觉与一键复制功能。</p>
-        </div>
-      </section>
-
-      <section>
-        <h2 class="text-xl font-bold text-slate-900 mb-3">技术架构</h2>
-        <ul class="list-disc pl-6 space-y-2 text-slate-600">
-          <li><strong>框架核心：</strong>Astro 现代化静态网站引擎，保证极致的 SEO 表现与轻量级客户端水合。</li>
-          <li><strong>样式系统：</strong>Tailwind CSS 现代化原子设计。</li>
-          <li><strong>托管部署：</strong>Cloudflare Pages 全球 Anycast 边缘网络，原生自带 HTTPS、DDoS 自动抵御与极速缓存。</li>
-        </ul>
-      </section>
-    </div>
-  </div>
+  </article>
 </BaseLayout>

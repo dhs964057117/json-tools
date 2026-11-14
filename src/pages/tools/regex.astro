@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'regex')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: '正则表达式在线测试与常用正则大全',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线Regex匹配高亮, 分组捕获, 正则替换, 常用正则大全 - ${siteConfig.name}`}
-  description={`${currentTool.description} 实时高亮匹配结果，支持标志位配置，内置手机号、邮箱、IP、URL、中文等常用正则表达式大全。`}
+  title="正则表达式在线测试 - 匹配高亮与替换 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -42,7 +43,7 @@ const webAppSchema = {
         {currentTool.name}
       </h1>
       <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-        实时高亮匹配文本、捕获分组信息、支持正则替换测试，预置开发高频使用的正则表达式速查。
+        实时高亮匹配文本、统计匹配次数、支持正则替换测试，预置开发高频使用的正则表达式速查。
       </p>
     </div>
     <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
@@ -86,7 +87,7 @@ const webAppSchema = {
         </div>
 
         <!-- Flags Checklist -->
-        <div class="flex items-center gap-3 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700">
+        <div class="flex flex-wrap items-center gap-3 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700">
           <label class="flex items-center gap-1 cursor-pointer">
             <input type="checkbox" id="flag-g" checked class="rounded text-indigo-600" />
             <span>g (全局)</span>
@@ -102,6 +103,10 @@ const webAppSchema = {
           <label class="flex items-center gap-1 cursor-pointer">
             <input type="checkbox" id="flag-s" class="rounded text-indigo-600" />
             <span>s (点号通配)</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="checkbox" id="flag-u" class="rounded text-indigo-600" />
+            <span>u (Unicode)</span>
           </label>
         </div>
       </div>
@@ -134,7 +139,7 @@ const webAppSchema = {
       <!-- Highlighting Preview -->
       <div class="space-y-2">
         <div class="flex items-center justify-between text-xs text-slate-600">
-          <span class="font-bold">实时匹配高亮与捕获</span>
+          <span class="font-bold">实时匹配高亮</span>
           <span class="text-slate-400">黄色高亮即为匹配项</span>
         </div>
         <div
@@ -184,14 +189,14 @@ const webAppSchema = {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs">
         <div class="font-sans font-bold text-slate-800 mb-1">手机号码验证</div>
-        <div class="bg-white p-2 rounded border border-slate-200 text-indigo-600">^1[3-9]\d{9}$</div>
-        <p class="font-sans text-slate-500 mt-1">匹配中国大陆 11 位合法手机号。</p>
+        <div class="bg-white p-2 rounded border border-slate-200 text-indigo-600">^1[3-9]\d&#123;9&#125;$</div>
+        <p class="font-sans text-slate-500 mt-1">检查常见中国大陆 11 位手机号形状，不验证号码是否存在。</p>
       </div>
 
       <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs">
         <div class="font-sans font-bold text-slate-800 mb-1">电子邮箱验证 (Email)</div>
         <div class="bg-white p-2 rounded border border-slate-200 text-indigo-600">^[\w.-]+@([\w-]+\.)+[\w-]&#123;2,4&#125;$</div>
-        <p class="font-sans text-slate-500 mt-1">匹配标准的邮箱格式，如 name@example.com。</p>
+        <p class="font-sans text-slate-500 mt-1">简化的邮箱形状示例，不覆盖全部合法地址或较长顶级域名。</p>
       </div>
 
       <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs">
@@ -208,6 +213,7 @@ const webAppSchema = {
     </div>
   </article>
 
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 
@@ -222,6 +228,7 @@ const webAppSchema = {
   const flagI = document.getElementById('flag-i');
   const flagM = document.getElementById('flag-m');
   const flagS = document.getElementById('flag-s');
+  const flagU = document.getElementById('flag-u');
 
   function getFlags() {
     let f = '';
@@ -229,6 +236,7 @@ const webAppSchema = {
     if (flagI.checked) f += 'i';
     if (flagM.checked) f += 'm';
     if (flagS.checked) f += 's';
+    if (flagU?.checked) f += 'u';
     return f;
   }
 
@@ -285,7 +293,7 @@ const webAppSchema = {
 
           // 避免空匹配无限循环
           if (reg.lastIndex === matchStart) {
-            reg.lastIndex++;
+            reg.lastIndex += flagU?.checked && text.codePointAt(matchStart) > 0xffff ? 2 : 1;
           }
         }
         html += escapeHtml(text.slice(lastIdx));
@@ -301,7 +309,7 @@ const webAppSchema = {
 
   patternInput?.addEventListener('input', runRegex);
   testInput?.addEventListener('input', runRegex);
-  [flagG, flagI, flagM, flagS].forEach(cb => cb?.addEventListener('change', runRegex));
+  [flagG, flagI, flagM, flagS, flagU].forEach(cb => cb?.addEventListener('change', runRegex));
 
   document.getElementById('preset-regex')?.addEventListener('change', (e) => {
     if (e.target.value) {

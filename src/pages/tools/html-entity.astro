@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'html-entity')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'HTML 实体字符转义与反转义工具',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线HTML特殊字符转义, XSS防御字符实体反转义 - ${siteConfig.name}`}
-  description={`${currentTool.description} 在线将 HTML 标签与特殊符号转义为实体字符（防止 XSS 注入），或还原为原始 HTML。`}
+  title="HTML 实体转义与反转义 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -104,6 +105,7 @@ const webAppSchema = {
   </div>
 
   <AdBanner format="auto" />
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 
@@ -124,8 +126,10 @@ const webAppSchema = {
   }
 
   function unescapeHtml(str) {
-    const doc = new DOMParser().parseFromString(str, 'text/html');
-    return doc.documentElement.textContent || '';
+    const textarea = document.createElement('textarea');
+    // 保留原有标签文本，只解码实体；不将输入解析成可执行 HTML。
+    textarea.innerHTML = str.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return textarea.value;
   }
 
   document.getElementById('btn-escape-html')?.addEventListener('click', () => {

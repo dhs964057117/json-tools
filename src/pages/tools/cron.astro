@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'cron')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'CRON 表达式在线生成与中文反解工具',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线Linux/Quartz定时任务表达式生成, 中文释义 - ${siteConfig.name}`}
-  description={`${currentTool.description} 可视化配置定时任务，支持 Linux Crontab 与 Java Quartz，自动解析为易读中文含义。`}
+  title="CRON 表达式校验 - Linux 五字段说明与预设 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -42,7 +43,7 @@ const webAppSchema = {
         {currentTool.name}
       </h1>
       <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-        可视化配置定时任务 CRON 表达式（Linux / Spring），实时翻译为通俗中文并支持常用预设一键选用。
+        校验 Linux Crontab 五字段表达式，查看数字范围、字段含义与常用任务预设。
       </p>
     </div>
   </div>
@@ -93,9 +94,9 @@ const webAppSchema = {
         <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
           <tr><td class="p-2.5 font-bold font-sans">分 (Minute)</td><td class="p-2.5 font-sans">分钟</td><td class="p-2.5">0 - 59</td><td class="p-2.5">* , - /</td></tr>
           <tr><td class="p-2.5 font-bold font-sans">时 (Hour)</td><td class="p-2.5 font-sans">小时</td><td class="p-2.5">0 - 23</td><td class="p-2.5">* , - /</td></tr>
-          <tr><td class="p-2.5 font-bold font-sans">日 (Day of Month)</td><td class="p-2.5 font-sans">日（一个月中的某天）</td><td class="p-2.5">1 - 31</td><td class="p-2.5">* , - / ? L</td></tr>
-          <tr><td class="p-2.5 font-bold font-sans">月 (Month)</td><td class="p-2.5 font-sans">月份</td><td class="p-2.5">1 - 12 或 JAN-DEC</td><td class="p-2.5">* , - /</td></tr>
-          <tr><td class="p-2.5 font-bold font-sans">周 (Day of Week)</td><td class="p-2.5 font-sans">星期</td><td class="p-2.5">0 - 6 (0代表周日)</td><td class="p-2.5">* , - / ? L</td></tr>
+          <tr><td class="p-2.5 font-bold font-sans">日 (Day of Month)</td><td class="p-2.5 font-sans">日（一个月中的某天）</td><td class="p-2.5">1 - 31</td><td class="p-2.5">* , - /</td></tr>
+          <tr><td class="p-2.5 font-bold font-sans">月 (Month)</td><td class="p-2.5 font-sans">月份</td><td class="p-2.5">1 - 12</td><td class="p-2.5">* , - /</td></tr>
+          <tr><td class="p-2.5 font-bold font-sans">周 (Day of Week)</td><td class="p-2.5 font-sans">星期</td><td class="p-2.5">0 - 7 (0和7代表周日)</td><td class="p-2.5">* , - /</td></tr>
         </tbody>
       </table>
     </div>
@@ -103,34 +104,14 @@ const webAppSchema = {
   </div>
 
   <AdBanner format="auto" />
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 
-<script is:inline>
+<script>
+  import { explainCron } from '../../lib/cron.mjs';
   const cronIn = document.getElementById('cron-expr-input');
   const cronCn = document.getElementById('cron-cn-desc');
-
-  function explainCron(expr) {
-    const parts = expr.trim().split(/\s+/);
-    if (parts.length < 5) return '表达式格式有误 (需至少 5 位)';
-    const [m, h, dom, mon, dow] = parts;
-
-    let res = '';
-    if (m === '*' && h === '*') {
-      res = '每分钟执行一次';
-    } else if (m !== '*' && h === '*') {
-      res = `在每小时的第 ${m} 分钟执行`;
-    } else if (m !== '*' && h !== '*' && dom === '*' && mon === '*' && dow === '*') {
-      res = `每天 ${h.padStart(2, '0')}:${m.padStart(2, '0')} 执行`;
-    } else if (dow === '1-5') {
-      res = `每周一至周五 ${h.padStart(2, '0')}:${m.padStart(2, '0')} 执行`;
-    } else if (dom === '1') {
-      res = `每月 1 日 ${h.padStart(2, '0')}:${m.padStart(2, '0')} 执行`;
-    } else {
-      res = `在 [分:${m} 时:${h} 日:${dom} 月:${mon} 周:${dow}] 指定时间执行`;
-    }
-    return res;
-  }
 
   cronIn?.addEventListener('input', () => {
     cronCn.textContent = explainCron(cronIn.value);

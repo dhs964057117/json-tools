@@ -17,10 +17,12 @@ export interface SiteConfig {
   description: string;
   url: string;
   author: string;
+  contactEmail: string;
   keywords: string[];
   googleSiteVerification: string; // 填写 Google Search Console 验证代码
   adsense: {
     enabled: boolean;
+    showAds: boolean; // 审核通过且配置真实广告单元后再开启展示
     publisherId: string; // 填写形如 ca-pub-XXXXXXXXXXXXXXXX
     testMode: boolean;   // true 时展示占位广告框便于开发调试，上线请设为 false
     slots: {
@@ -33,28 +35,30 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: 'DevTools 极客工具箱',
-  title: 'DevTools 极客工具箱 - 在线JSON格式化, 正则测试, 加解密, 开发人员效率工具',
-  description: '免费、高效、纯前端安全的在线开发者工具箱。提供 JSON 格式化、JSON 校验、Base64 编解码、MD5/SHA 哈希、URL 编解码、Unix 时间戳转换、正则表达式测试、JWT 调试、文本差异比对、UUID 生成等常用工具。100% 浏览器本地运行，保护您的数据隐私。',
+  title: 'JSON 格式化与开发者工具 - Base64、时间戳、正则测试 | DevTools',
+  description: '提供 JSON 格式化与校验、Base64 编解码、时间戳转换、正则测试、MD5/SHA 哈希等 12 款免费开发工具。附可复现示例、操作步骤和常见错误说明，工具输入在浏览器本地处理，无需注册。',
   url: 'https://json.suanss.com', // 正式生产自定义域名
-  author: 'DevTools Team',
+  author: 'DevTools 极客工具箱',
+  contactEmail: 'dhs964057117@gmail.com',
   keywords: [
-    '开发者工具', 'JSON格式化', 'JSON校验', 'JSON压缩', 'Base64编码解码', 
-    'MD5在线解密', 'SHA256计算', 'Unix时间戳转换', '正则表达式在线测试', 
-    'JWT调试工具', '文本对比', 'UUID生成器', 'URL编码', 'SOJSON替代', '在线工具站'
+    '开发者工具', 'JSON格式化', 'JSON校验', 'JSON压缩', 'Base64编码解码',
+    'MD5计算', 'SHA256计算', 'Unix时间戳转换', '正则表达式在线测试',
+    'JWT调试工具', '文本对比', 'UUID生成器', 'URL编码', '在线工具站'
   ],
   // 在此处填入 Google Search Console 验证码（如 content="XXXXXXXX" 中的值）
-  googleSiteVerification: 'GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE',
+  googleSiteVerification: '',
   // Google AdSense 广告配置
   adsense: {
     enabled: true,
+    showAds: false,
     // Google AdSense 发布商 ID
     publisherId: 'ca-pub-1351402912518551',
     // 设为 false，真实加载 Google AdSense 官方广告脚本
     testMode: false,
     slots: {
-      headerBanner: '1234567890',
-      contentBottom: '2345678901',
-      sidebar: '3456789012',
+      headerBanner: '',
+      contentBottom: '',
+      sidebar: '',
     }
   }
 };
@@ -74,18 +78,18 @@ export const tools: ToolMeta[] = [
     name: 'JSON 格式化 & 校验',
     slug: 'tools/json-formatter',
     category: 'json',
-    description: '支持 JSON 语法高亮、缩进美化、智能修复、单行压缩、转义/反转义、树形视图展示及转 TS/Go 结构体。',
-    keywords: ['JSON格式化', 'JSON美化', 'JSON校验', 'JSON压缩', 'JSON转义', 'JSON树形图', 'JSON转TypeScript', 'JSON转Go'],
+    description: '提供严格 JSON 语法校验、2/4 空格格式化、单行压缩、转义与反转义、键名排序及 TypeScript/Go 类型草稿生成。',
+    keywords: ['JSON格式化', 'JSON美化', 'JSON校验', 'JSON压缩', 'JSON转义', 'JSON转TypeScript', 'JSON转Go'],
     icon: '{ }',
     isHot: true,
     faqs: [
       {
         q: 'JSON 格式化工具会上传我的数据吗？',
-        a: '绝对不会！本工具所有解析、校验和格式化操作均在您的浏览器本地 JavaScript 引擎中完成，没有任何网络请求传输您的数据，彻底杜绝数据泄露风险。'
+        a: '工具不会主动将输入的 JSON 发送到服务器；解析与格式化在当前浏览器完成。网站访问和第三方服务的数据处理另见隐私政策。'
       },
       {
         q: '为什么我的 JSON 会提示 SyntaxError 语法错误？',
-        a: '常见原因包括：键名或字符串未使用双引号（使用了单引号）、末尾有多余的逗号（Trailing Comma）、包含了未转义的换行符或特殊控制字符等。工具会实时高亮提示错误所在的行号与原因。'
+        a: '常见原因包括：键名或字符串未使用双引号（使用了单引号）、末尾有多余的逗号（Trailing Comma）、包含了未转义的换行符或特殊控制字符等。点击格式化后会显示浏览器解析器返回的错误信息；具体位置格式因浏览器而异。'
       },
       {
         q: '支持将 JSON 转换为 TypeScript 或 Go 语言结构体吗？',
@@ -98,7 +102,7 @@ export const tools: ToolMeta[] = [
     name: 'Base64 编解码 & 图片转换',
     slug: 'tools/base64',
     category: 'encode',
-    description: '在线 UTF-8 文本 Base64 编码解码、URL 安全 Base64、图片转 Base64 DataURI 与 Base64 还原图片。',
+    description: 'UTF-8 文本与 Base64 双向转换、URL 安全 Base64 编码，以及本地图片转 Data URI 与预览。',
     keywords: ['Base64编码', 'Base64解码', '图片转Base64', 'DataURI生成', 'URL安全Base64'],
     icon: 'B64',
     isHot: true,
@@ -109,7 +113,7 @@ export const tools: ToolMeta[] = [
       },
       {
         q: '支持中文乱码问题的处理吗？',
-        a: '本工具内置 UTF-8 编码转换机制，完美支持中文、日文、Emoji 等多字节字符的 Base64 编解码，绝不出现乱码。'
+        a: '工具按 UTF-8 编解码，支持中文与 Emoji。若原始字节采用 GBK 等其他字符集，需先确认编码；图片或压缩文件不能直接作为文本解码。'
       }
     ]
   },
@@ -118,8 +122,8 @@ export const tools: ToolMeta[] = [
     name: '散列哈希计算 (MD5/SHA)',
     slug: 'tools/hash',
     category: 'crypto',
-    description: '在线计算文本的 MD5 (16位/32位)、SHA-1、SHA-256、SHA-512、HMAC 消息摘要，支持大小写转换与对比。',
-    keywords: ['MD5在线计算', 'MD5加密', 'SHA256哈希', 'SHA1计算', 'SHA512', 'HMAC计算', '文件校验和'],
+    description: '计算文本的 MD5（32 位及截取的 16 位）、SHA-1、SHA-256、SHA-512 摘要，支持大小写切换和摘要比对。',
+    keywords: ['MD5在线计算', 'SHA256哈希', 'SHA1计算', 'SHA512', '文本摘要对比'],
     icon: 'Hash',
     isHot: true,
     faqs: [
@@ -129,7 +133,7 @@ export const tools: ToolMeta[] = [
       },
       {
         q: '哪种哈希算法目前最安全？',
-        a: '目前推荐使用 SHA-256、SHA-512 或更现代的 Argon2、bcrypt。MD5 与 SHA-1 已证实存在碰撞风险，不建议用于高安全性密码存储场景。'
+        a: '文件或消息的普通摘要可选 SHA-256 / SHA-512。密码存储应使用专用的 Argon2id、scrypt 或 bcrypt，并正确配置盐和成本参数；本页不提供密码存储方案。MD5 和 SHA-1 不适合需要抗碰撞能力的用途。'
       }
     ]
   },
@@ -138,14 +142,14 @@ export const tools: ToolMeta[] = [
     name: 'URL 编解码 & 参数解析',
     slug: 'tools/url-encoder',
     category: 'encode',
-    description: '提供 URL 编码与解码（encodeURIComponent/encodeURI），并自动将 Query 参数提取为直观表格与 JSON。',
+    description: '使用 encodeURIComponent 或 encodeURI 编码、解码文本，并将 URL 查询参数解析为表格与 JSON。',
     keywords: ['URL编码', 'URL解码', 'encodeURIComponent', '网址转义', 'Query参数解析', 'URL解析器'],
     icon: '%20',
     isHot: false,
     faqs: [
       {
         q: 'encodeURI 和 encodeURIComponent 有什么区别？',
-        a: 'encodeURI 用于对完整 URL 进行编码，不会对 URL 特殊符号（如 : / ? # & =）进行转义；而 encodeURIComponent 则会对所有非标准字符（包括斜杠、问号等）全部转义，专门用于 URL 查询参数的编码。'
+        a: 'encodeURI 用于对完整 URL 进行编码，不会对 URL 特殊符号（如 : / ? # & =）进行转义；而 encodeURIComponent 会转义 &、=、/、? 等分隔符，专门用于 URL 查询参数的编码。'
       }
     ]
   },
@@ -154,14 +158,14 @@ export const tools: ToolMeta[] = [
     name: 'Unix 时间戳转换',
     slug: 'tools/timestamp',
     category: 'dev',
-    description: '秒/毫秒时间戳与北京时间/UTC时间双向互转，支持当前时间实时秒表、常用时间快捷偏移计算。',
+    description: '秒或毫秒时间戳转北京时间、UTC 与 ISO 8601；按明确时区将日期转为时间戳，并查看当前时间。',
     keywords: ['时间戳转换', 'Unix时间戳', '毫秒时间戳', '北京时间转时间戳', '日期转时间戳', '在线时钟'],
     icon: 'Time',
     isHot: true,
     faqs: [
       {
         q: '什么是 Unix 时间戳（Unix Epoch）？',
-        a: 'Unix 时间戳是指从协调世界时（UTC）1970年1月1日00:00:00开始所经过的总秒数（或毫秒数），不考虑闰秒，是计算机系统中跨时区统一步骤的标准时间表示法。'
+        a: 'Unix 时间戳是指从协调世界时（UTC）1970年1月1日00:00:00开始所经过的总秒数（或毫秒数），不考虑闰秒，是计算机系统中跨时区交换数据的标准时间表示法。'
       },
       {
         q: '10位时间戳和13位时间戳有什么区别？',
@@ -174,14 +178,14 @@ export const tools: ToolMeta[] = [
     name: '正则表达式在线测试',
     slug: 'tools/regex',
     category: 'text',
-    description: '支持实时高亮匹配结果、捕获分组提取、文本批量替换，内置常用正则表达式大全（手机号、邮箱、IP等）。',
-    keywords: ['正则表达式测试', 'Regex在线测试', '正则表达式大全', '正则提取', '正则匹配高亮', '正则替换'],
+    description: '使用 JavaScript 正则表达式实时高亮匹配结果、统计匹配次数、预览文本替换，提供常用表达式示例。',
+    keywords: ['正则表达式测试', 'Regex在线测试', '正则表达式大全', '正则匹配高亮', '正则替换'],
     icon: '/.*/',
     isHot: true,
     faqs: [
       {
         q: '支持哪些常用的正则表达式修饰符（Flags）？',
-        a: '支持 g（全局匹配 Global）、i（忽略大小写 Ignore Case）、m（多行模式 Multiline）、s（单行/点号匹配换行 DotAll）、u（Unicode支持）。'
+        a: '支持 g（全局匹配）、i（忽略大小写）、m（多行锚点）、s（点号匹配换行）和 u（Unicode）选项。使用的是当前浏览器的 JavaScript RegExp 引擎。'
       },
       {
         q: '如何匹配中文字符？',
@@ -194,7 +198,7 @@ export const tools: ToolMeta[] = [
     name: 'JWT 令牌解码 & 调试',
     slug: 'tools/jwt',
     category: 'crypto',
-    description: '快速解码 JSON Web Token (JWT) 的 Header、Payload 和 Signature，直观显示过期时间与倒计时状态。',
+    description: '快速解码 JSON Web Token (JWT) 的 Header、Payload 和 Signature，显示 exp 声明的过期时间与当前状态；本工具不验证签名。',
     keywords: ['JWT解码', 'JWT调试', 'Token解析', 'JSON Web Token', 'JWT过期时间检测'],
     icon: 'JWT',
     isHot: false,
@@ -210,14 +214,14 @@ export const tools: ToolMeta[] = [
     name: '文本差异比对 (Diff)',
     slug: 'tools/diff',
     category: 'text',
-    description: '专业文本比对工具，智能识别并高亮显示两段文本或代码的新增、删除与修改行，支持行号和忽略空白。',
+    description: '逐行比较两段文本或代码，标记新增和删除行，支持结果序号及忽略行尾空白。',
     keywords: ['文本对比', '代码比对', '文本差异', 'Text Diff', '在线比对工具'],
     icon: 'Diff',
     isHot: false,
     faqs: [
       {
         q: '文本差异比对算法是如何工作的？',
-        a: '本工具基于最长公共子序列（LCS - Longest Common Subsequence）和 Myers Diff 算法，精确计算两段文本之间的最小编辑距离并标红/标绿显示改动点。'
+        a: '本工具按行使用最长公共子序列（LCS）寻找共同内容，并标记新增与删除行。忽略空白选项只忽略行尾空白；行内修改会表现为删除旧行并新增一行。大型文件建议使用本地版本控制工具。'
       }
     ]
   },
@@ -233,17 +237,17 @@ export const tools: ToolMeta[] = [
     faqs: [
       {
         q: '本工具生成的密码安全吗？',
-        a: '非常安全！本工具采用现代浏览器原生 `window.crypto.getRandomValues()` 加密级伪随机数生成器（CSPRNG），并非简单的 Math.random()，符合工业级高安全性要求。'
+        a: '随机源来自浏览器 Web Crypto API。安全性还取决于长度、字符集和使用方式。请为不同账号使用独立密码，并在密码管理器中保存；字符类别勾选控制可选字符集合，不保证每一类都出现。'
       }
     ]
   },
   {
     id: 'html-entity',
-    name: 'HTML/XML 实体编码转换',
+    name: 'HTML 实体编码转换',
     slug: 'tools/html-entity',
     category: 'encode',
-    description: '在线将 HTML 特殊符号转义为实体字符（防止 XSS 注入），或将实体代码反转义还原为原始 HTML 文本。',
-    keywords: ['HTML实体编码', 'HTML转义', 'HTML反转义', 'XSS过滤转义', '特殊字符编码'],
+    description: '转义 HTML 文本中的 &、<、>、双引号和单引号，或解码 HTML 实体。输出上下文不同，安全处理方式也不同。',
+    keywords: ['HTML实体编码', 'HTML转义', 'HTML反转义', 'HTML文本转义', '特殊字符编码'],
     icon: '&lt;&gt;',
     isHot: false,
     faqs: [
@@ -255,17 +259,17 @@ export const tools: ToolMeta[] = [
   },
   {
     id: 'cron',
-    name: 'CRON 表达式生成与反解',
+    name: 'CRON 五字段校验与说明',
     slug: 'tools/cron',
     category: 'dev',
-    description: '可视化配置定时任务 CRON 表达式（Linux / Spring 格式），实时翻译为通俗中文并预测未来执行时间。',
+    description: '校验 Linux Crontab 五字段数字表达式，显示各字段含义，并提供每分钟、工作日、每月等常用预设。',
     keywords: ['CRON表达式', '定时任务', 'CRON生成器', 'CRON解析', 'Crontab生成'],
     icon: 'Cron',
     isHot: false,
     faqs: [
       {
         q: 'Linux Crontab 与 Java Quartz/Spring 的 CRON 有什么区别？',
-        a: '标准 Linux Crontab 为 5 位（分、时、日、月、周）；而 Spring/Quartz 等通常为 6 位或 7 位（支持精确到“秒”以及可选的“年”字段）。'
+        a: '本页仅支持 Linux Crontab 的五字段数字写法（分、时、日、月、周），包括 *、逗号、范围和步长。Spring/Quartz 的秒字段及 ?、L、W、# 不在本页支持范围内，不能直接互换。'
       }
     ]
   },
@@ -274,14 +278,14 @@ export const tools: ToolMeta[] = [
     name: 'HTTP 状态码速查表',
     slug: 'tools/http-status',
     category: 'dev',
-    description: '涵盖 1xx 到 5xx 全系列 HTTP 状态码的中文释义、技术细节、典型产生原因与处理规范，开发排错必备。',
+    description: '查询常用 HTTP 状态码的中文含义，区分认证、权限、缓存与网关错误，附接口联调排查步骤。',
     keywords: ['HTTP状态码', '404状态码', '500错误', '301重定向', '200 OK', 'HTTP Header速查'],
     icon: 'HTTP',
     isHot: false,
     faqs: [
       {
         q: '301 永久重定向与 302 临时重定向对 SEO 有什么影响？',
-        a: '301 代表资源已永久移动，搜索引擎会将旧 URL 的权重和排名完全转移给新 URL；而 302 仅代表临时移动，搜索引擎会保留旧 URL 的收录，频繁使用 302 可能导致抓取权重分散。'
+        a: '301/308 表示永久迁移，是搜索引擎选择目标 URL 为规范网址的强信号；302/307 表示临时迁移。Google 会结合其他信号决定规范网址，重定向不能保证排名或收录。'
       }
     ]
   }

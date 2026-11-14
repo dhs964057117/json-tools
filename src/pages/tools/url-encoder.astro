@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'url-encoder')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'URL 在线编解码与 Query 参数解析器',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All'
@@ -24,8 +25,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线URL编码解码, Query参数解析表格 - ${siteConfig.name}`}
-  description={`${currentTool.description} 支持 encodeURIComponent 与 encodeURI，自动解析网址中的 Query 参数为清晰键值表格与 JSON。`}
+  title="URL 编解码与 Query 参数解析 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -42,7 +43,7 @@ const webAppSchema = {
         {currentTool.name}
       </h1>
       <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-        提供标准 URL 编码/解码，智能拆解 URL 协议、域名、路径以及 Query 参数。
+        提供标准 URL 编码/解码，解析 URL 中的 Query 参数。
       </p>
     </div>
     <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-xs flex items-center gap-1">
@@ -170,6 +171,7 @@ const webAppSchema = {
     </p>
   </article>
 
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
 
@@ -178,7 +180,7 @@ const webAppSchema = {
   const urlOut = document.getElementById('url-output');
   const querySec = document.getElementById('query-table-section');
   const queryBody = document.getElementById('query-table-body');
-  let currentParamsObj = {};
+  let currentParamsObj = Object.create(null);
 
   document.getElementById('btn-encode-comp')?.addEventListener('click', () => {
     if (!urlIn.value) return;
@@ -208,14 +210,14 @@ const webAppSchema = {
     try {
       let qStr = '';
       if (raw.includes('?')) {
-        qStr = raw.split('?')[1].split('#')[0];
+        qStr = raw.slice(raw.indexOf('?') + 1).split('#')[0];
       } else if (raw.includes('=')) {
         qStr = raw;
       }
       
       const params = new URLSearchParams(qStr);
       queryBody.innerHTML = '';
-      currentParamsObj = {};
+      currentParamsObj = Object.create(null);
 
       let hasParam = false;
       for (const [k, v] of params.entries()) {
@@ -223,10 +225,13 @@ const webAppSchema = {
         currentParamsObj[k] = v;
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
-        tr.innerHTML = `
-          <td class="p-2.5 font-bold text-indigo-700 select-all">${k}</td>
-          <td class="p-2.5 break-all select-all">${v}</td>
-        `;
+        const keyCell = document.createElement('td');
+        keyCell.className = 'p-2.5 font-bold text-indigo-700 select-all break-all';
+        keyCell.textContent = k;
+        const valueCell = document.createElement('td');
+        valueCell.className = 'p-2.5 break-all select-all';
+        valueCell.textContent = v;
+        tr.append(keyCell, valueCell);
         queryBody.appendChild(tr);
       }
 
@@ -249,7 +254,7 @@ const webAppSchema = {
   });
 
   document.getElementById('btn-sample-url')?.addEventListener('click', () => {
-    urlIn.value = 'https://example.com/search?keyword=在线开发工具&page=1&sort=desc&from=sojson_alternative#section';
+    urlIn.value = 'https://example.com/search?keyword=在线开发工具&page=1&sort=desc&from=devtools#section';
     parseQueryParams();
     urlOut.value = encodeURI(urlIn.value);
     window.showToast('已加载示例 URL');

@@ -1,39 +1,8 @@
 import type { APIRoute } from 'astro';
-import { tools, siteConfig } from '../config/site';
+import { siteConfig } from '../config/site';
 
-export const GET: APIRoute = () => {
-  const pages = [
-    '',
-    'about',
-    'contact',
-    'privacy',
-    'terms',
-    ...tools.map(t => t.slug)
-  ];
-
-  const today = new Date().toISOString().split('T')[0];
-
-  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages
-  .map((p) => {
-    const loc = p ? `${siteConfig.url}/${p}/` : `${siteConfig.url}/`;
-    const priority = p === '' ? '1.0' : p.startsWith('tools/') ? '0.9' : '0.6';
-    const changefreq = p === '' ? 'daily' : 'weekly';
-    return `  <url>
-    <loc>${loc}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-  </url>`;
-  })
-  .join('\n')}
-</urlset>`;
-
-  return new Response(sitemapXml, {
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600'
-    }
-  });
-};
+// 保留 Search Console 已提交的入口，URL 清单只由 @astrojs/sitemap 生成。
+export const GET: APIRoute = () => new Response(
+  `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${siteConfig.url}/sitemap-0.xml</loc></sitemap></sitemapindex>`,
+  { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
+);

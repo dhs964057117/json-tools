@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+const modules = import.meta.glob('./*.md', { eager: true }) as Record<string, { frontmatter: { title: string; description: string; updated: string }; url: string }>;
+const guides = Object.values(modules);
+---
+
+<BaseLayout title="开发工具使用指南 - JSON 排错、Base64 与时间戳 | DevTools" description="围绕接口联调中的 JSON 语法错误、Base64 查询参数和时间戳时区问题，提供输入输出示例、排查步骤与工具验证方法。" noAds={true}>
+  <Breadcrumb items={[{ name: '使用指南' }]} />
+  <section class="py-6 max-w-5xl mx-auto">
+    <p class="text-sm font-semibold text-indigo-600">从报错到可验证的结果</p>
+    <h1 class="text-3xl font-bold mt-3">开发工具使用指南</h1>
+    <p class="mt-4 text-slate-600 leading-7 max-w-3xl">工具给出结果之后，还需要理解输入格式、字符编码和时间单位。这些指南围绕具体调试任务展开，可以用本站工具复现示例，也可以用文中的代码在本地核对。</p>
+    <div class="grid gap-5 mt-8 md:grid-cols-2">
+      {guides.map(guide => <a href={`${guide.url?.replace(/\/$/, '')}/`} class="block bg-white border border-slate-200 rounded-2xl p-6 hover:border-indigo-400 transition-colors"><p class="text-xs text-slate-500">更新于 {guide.frontmatter.updated}</p><h2 class="font-bold text-lg text-slate-900 mt-3">{guide.frontmatter.title}</h2><p class="text-sm text-slate-600 leading-7 mt-3">{guide.frontmatter.description}</p><span class="inline-block mt-5 text-sm font-semibold text-indigo-700">阅读指南 →</span></a>)}
+    </div>
+  </section>
+</BaseLayout>
