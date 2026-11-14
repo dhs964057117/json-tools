@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdBanner from '../../components/AdBanner.astro';
 import FaqAccordion from '../../components/FaqAccordion.astro';
+import ToolHelp from '../../components/ToolHelp.astro';
 import { tools, siteConfig } from '../../config/site';
 
 const currentTool = tools.find((t) => t.id === 'json-formatter')!;
@@ -16,7 +17,7 @@ const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'JSON 在线格式化与校验工具',
-  url: `${siteConfig.url}/${currentTool.slug}`,
+  url: `${siteConfig.url}/${currentTool.slug}/`,
   description: currentTool.description,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'All',
@@ -29,8 +30,8 @@ const webAppSchema = {
 ---
 
 <BaseLayout
-  title={`${currentTool.name} - 在线JSON压缩, 美化, 树形解析, 转TypeScript/Go - ${siteConfig.name}`}
-  description={`${currentTool.description} 100% 浏览器本地运算，数据不上传，安全高效，支持 JSON 语法校验与错误定位。`}
+  title="JSON 格式化与校验 - 在线美化、压缩、转义 | DevTools"
+  description={currentTool.description}
   keywords={currentTool.keywords}
   canonical={`/${currentTool.slug}`}
   schema={webAppSchema}
@@ -48,7 +49,7 @@ const webAppSchema = {
           {currentTool.name}
         </h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
-          支持实时语法检测、缩进排版（2/4空格）、单行压缩、转义/去除转义、键名排序、转换为 TypeScript/Go 类型。
+          支持严格语法校验、缩进排版（2/4空格）、单行压缩、转义/去除转义、键名排序、转换为 TypeScript/Go 类型。
         </p>
       </div>
 
@@ -167,28 +168,103 @@ const webAppSchema = {
     </div>
 
     <!-- Dual Editor Workspace -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 min-h-[460px]">
+    <div id="editor-workspace" class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200" style="min-height: 420px;">
       
       <!-- Left Panel: Input Area -->
-      <div class="flex flex-col h-full bg-white">
+      <div class="flex flex-col h-full bg-white relative">
         <div class="px-4 py-2 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span class="font-semibold text-slate-700">输入 JSON 或待处理文本</span>
-          <span id="input-stats" class="font-mono text-slate-400">0 字符 / 0 行</span>
+          <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+            <span>输入 JSON 或待处理文本</span>
+            <span class="text-[10px] text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.2 rounded font-normal">支持上下拖拽</span>
+          </span>
+          <div class="flex items-center gap-3">
+            <span id="input-stats" class="font-mono text-slate-400">0 字符 / 0 行</span>
+            <button
+              type="button"
+              id="btn-paste-input"
+              class="text-indigo-600 hover:text-indigo-800 font-medium text-xs flex items-center gap-1"
+              title="读取剪贴板内容并粘贴"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>粘贴</span>
+            </button>
+          </div>
         </div>
         <textarea
           id="json-input"
-          class="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-y outline-none leading-relaxed placeholder-slate-400 min-h-[380px]"
+          class="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-y outline-none leading-relaxed placeholder-slate-400 transition-all"
+          style="min-height: 380px; height: 100%; box-sizing: border-box;"
           placeholder="在此处粘贴 JSON 数据，或点击右上角「填充示例」..."
           spellcheck="false"
         ></textarea>
       </div>
 
       <!-- Right Panel: Output Area -->
-      <div class="flex flex-col h-full bg-slate-50/40">
-        <div class="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <span class="font-semibold text-slate-700">处理结果</span>
-          <div class="flex items-center gap-2">
-            <span id="output-stats" class="font-mono text-slate-400"></span>
+      <div class="flex flex-col h-full bg-slate-50/40 relative">
+        <div class="px-3 sm:px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <!-- View Modes -->
+          <div class="flex items-center gap-1">
+            <span class="font-semibold text-slate-700 mr-1 hidden sm:inline">处理结果:</span>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-2xs">
+              <button
+                type="button"
+                id="view-mode-tree"
+                class="px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-600 text-white shadow-2xs transition-colors flex items-center gap-1"
+                title="层级括号展开收缩交互视图"
+              >
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" />
+                </svg>
+                <span>折叠树视图</span>
+              </button>
+              <button
+                type="button"
+                id="view-mode-text"
+                class="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-indigo-600 rounded-md transition-colors flex items-center gap-1"
+                title="纯代码文本视图"
+              >
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+                <span>代码纯文本</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center gap-1 sm:gap-2">
+            <!-- Tree Fold Controls -->
+            <div id="tree-fold-controls" class="flex items-center gap-1 border-r border-slate-200 pr-2 mr-1">
+              <button
+                type="button"
+                id="btn-tree-expand-all"
+                class="px-2 py-0.5 text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded font-medium transition-colors"
+                title="展开所有层级括号"
+              >
+                展开全部
+              </button>
+              <button
+                type="button"
+                id="btn-tree-collapse-all"
+                class="px-2 py-0.5 text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded font-medium transition-colors"
+                title="收缩全部括号层级"
+              >
+                折叠全部
+              </button>
+              <button
+                type="button"
+                id="btn-tree-collapse-2"
+                class="px-2 py-0.5 text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded font-medium transition-colors hidden sm:inline-block"
+                title="折叠第2层及更深层级"
+              >
+                折叠2层
+              </button>
+            </div>
+
+            <span id="output-stats" class="font-mono text-slate-400 hidden sm:inline"></span>
+            
             <button
               type="button"
               id="btn-copy-output"
@@ -199,6 +275,7 @@ const webAppSchema = {
               </svg>
               复制结果
             </button>
+
             <button
               type="button"
               id="btn-download-output"
@@ -211,15 +288,42 @@ const webAppSchema = {
             </button>
           </div>
         </div>
-        <textarea
-          id="json-output"
-          class="flex-1 w-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-y outline-none leading-relaxed placeholder-slate-400 min-h-[380px]"
-          readonly
-          placeholder="格式化或转换后的结果将在此实时呈现..."
-          spellcheck="false"
-        ></textarea>
+
+        <!-- Output Views Container -->
+        <div id="output-viewport" class="flex-1 w-full relative overflow-hidden" style="min-height: 380px;">
+          <!-- Tree Interactive View (Default) -->
+          <div
+            id="json-tree-wrapper"
+            class="w-full h-full p-4 overflow-auto font-mono text-xs sm:text-sm text-slate-800 select-text"
+          >
+            <div id="json-tree-content" class="json-tree-root"></div>
+          </div>
+
+          <!-- Plain Textarea View -->
+          <textarea
+            id="json-output"
+            class="hidden w-full h-full p-4 font-mono text-xs sm:text-sm text-slate-800 bg-transparent resize-none outline-none leading-relaxed placeholder-slate-400"
+            readonly
+            placeholder="格式化或转换后的结果将在此实时呈现..."
+            spellcheck="false"
+          ></textarea>
+        </div>
       </div>
 
+    </div>
+
+    <!-- Bottom Height Drag Handle Bar -->
+    <div
+      id="editor-resize-bar"
+      class="w-full py-1.5 bg-slate-100/90 hover:bg-indigo-100/80 border-t border-slate-200 cursor-ns-resize flex items-center justify-center gap-2 text-slate-400 hover:text-indigo-600 transition-all select-none group"
+      title="按住鼠标上下拖拽自由放大缩小输入框与输出区，双击恢复默认高度"
+    >
+      <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+      </svg>
+      <div class="w-14 h-1 rounded-full bg-slate-300 group-hover:bg-indigo-500 transition-colors"></div>
+      <span class="text-[11px] font-medium font-sans text-slate-500 group-hover:text-indigo-700">上下拖动调整高度</span>
+      <span id="current-height-badge" class="text-[10px] font-mono text-slate-400 group-hover:text-indigo-500">420px</span>
     </div>
 
     <!-- Bottom Status Stats -->
@@ -256,8 +360,10 @@ const webAppSchema = {
       <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
         <h3 class="text-base font-bold text-slate-900 mb-2">💡 核心功能清单</h3>
         <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-600">
-          <li><strong>多种缩进美化：</strong>支持标准 2 空格、4 空格自定义美化排版。</li>
-          <li><strong>单行极限压缩：</strong>一键去除无用空格与换行，便于放入请求体或配置文件中。</li>
+          <li><strong>自由拖拽拉伸高度：</strong>输入框与处理视图支持上下自由拖拽放大缩小，并自动保存您的偏好高度。</li>
+          <li><strong>层级括号与展开收缩：</strong>对象与数组保留清晰层级括号 <code>&#123; &#125;</code> 与 <code>[ ]</code>，支持逐层展开/折叠、一键展开全部与折叠到指定深度。</li>
+          <li><strong>括号配对高亮：</strong>鼠标悬停开括号或闭括号时，层级引导虚线与闭合括号联动高亮，层级关系一清二楚。</li>
+          <li><strong>多种缩进美化：</strong>支持标准 2 空格、4 空格自定义美化排版与单行极限压缩。</li>
           <li><strong>引号与斜杠转义：</strong>支持字符串自动加上转义符号（<code>\"</code>）与一键还原。</li>
           <li><strong>Key 字母排序：</strong>递归对 JSON 对象的所有键进行升序排序，方便接口差异比对。</li>
           <li><strong>类型代码自动生成：</strong>一键将 JSON 转换为标准的 TypeScript Interface 和 Go 语言结构体。</li>
@@ -298,17 +404,162 @@ const webAppSchema = {
   </article>
 
   <!-- FAQ Accordion -->
+  <ToolHelp toolId={currentTool.id} />
   <FaqAccordion faqs={currentTool.faqs || []} />
 </BaseLayout>
+
+<style is:global>
+  /* JSON 可折叠树形视图样式 */
+  .json-tree-root {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #1e293b;
+  }
+  .json-node {
+    position: relative;
+    user-select: text;
+  }
+  .json-line {
+    display: flex;
+    align-items: flex-start;
+    min-height: 22px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    transition: background-color 0.1s ease;
+  }
+  .json-line:hover {
+    background-color: rgba(99, 102, 241, 0.05);
+  }
+  .json-indent-line {
+    margin-left: 9px;
+    padding-left: 14px;
+    border-left: 1px dashed rgba(203, 213, 225, 0.85);
+    transition: border-color 0.15s ease;
+  }
+  .json-node:hover > .json-indent-line {
+    border-left-color: rgba(99, 102, 241, 0.45);
+  }
+  .json-toggle-btn {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 3px;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 3px;
+    color: #94a3b8;
+    background: transparent;
+    border: none;
+    padding: 0;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .json-toggle-btn:hover {
+    background-color: #e0e7ff;
+    color: #4338ca;
+  }
+  .json-toggle-btn svg {
+    transition: transform 0.15s ease;
+  }
+  .json-node.is-collapsed > .json-line .json-toggle-btn svg {
+    transform: rotate(-90deg);
+  }
+  .json-node.is-collapsed > .json-children,
+  .json-node.is-collapsed > .json-close-line {
+    display: none !important;
+  }
+  .json-node.is-collapsed > .json-line .json-collapsed-tag,
+  .json-node.is-collapsed > .json-line .json-collapsed-close,
+  .json-node.is-collapsed > .json-line .json-collapsed-comma {
+    display: inline-flex !important;
+  }
+  .json-bracket {
+    font-weight: 700;
+    color: #334155;
+    transition: all 0.12s ease;
+    padding: 0 1px;
+  }
+  .json-bracket.matched-bracket {
+    background-color: #c7d2fe !important;
+    color: #312e81 !important;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px #818cf8;
+  }
+  .json-key {
+    color: #4f46e5;
+    font-weight: 600;
+  }
+  .json-colon {
+    color: #94a3b8;
+    margin-right: 4px;
+  }
+  .json-val-string {
+    color: #059669;
+    word-break: break-all;
+  }
+  .json-val-number {
+    color: #d97706;
+    font-weight: 500;
+  }
+  .json-val-boolean {
+    color: #0284c7;
+    font-weight: 600;
+  }
+  .json-val-null {
+    color: #e11d48;
+    font-style: italic;
+    font-weight: 500;
+  }
+  .json-comma {
+    color: #94a3b8;
+  }
+  .json-collapsed-tag {
+    display: none;
+    align-items: center;
+    font-size: 11px;
+    color: #6366f1;
+    background-color: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 4px;
+    padding: 0 6px;
+    margin: 0 4px;
+    cursor: pointer;
+    font-family: system-ui, sans-serif;
+    user-select: none;
+  }
+  .json-collapsed-tag:hover {
+    background-color: #e0e7ff;
+    border-color: #a5b4fc;
+  }
+  .json-collapsed-close,
+  .json-collapsed-comma {
+    display: none;
+  }
+</style>
 
 <script is:inline>
   const inputEl = document.getElementById('json-input');
   const outputEl = document.getElementById('json-output');
+  const treeWrapper = document.getElementById('json-tree-wrapper');
+  const treeContent = document.getElementById('json-tree-content');
+  const outputViewport = document.getElementById('output-viewport');
+  const editorWorkspace = document.getElementById('editor-workspace');
+  const resizeBar = document.getElementById('editor-resize-bar');
+  const currentHeightBadge = document.getElementById('current-height-badge');
   const statusBar = document.getElementById('json-status-bar');
   const statusMsg = document.getElementById('json-status-msg');
   const statusTime = document.getElementById('json-status-time');
   const inputStats = document.getElementById('input-stats');
   const outputStats = document.getElementById('output-stats');
+  const treeControls = document.getElementById('tree-fold-controls');
+  const viewModeTreeBtn = document.getElementById('view-mode-tree');
+  const viewModeTextBtn = document.getElementById('view-mode-text');
+
+  let currentParsedObject = null;
+  let activeViewMode = 'tree'; // 'tree' | 'text'
 
   const sampleJSON = {
     code: 200,
@@ -318,16 +569,413 @@ const webAppSchema = {
       name: "Antigravity Dev",
       email: "dev@devtools.pages.dev",
       active: true,
-      roles: ["admin", "developer"],
+      roles: ["admin", "developer", "maintainer"],
       profile: {
         avatar: "https://example.com/avatar.png",
         bio: "热爱现代 Web 开发与高能效率工具！",
-        stats: { stars: 1200, forks: 380 }
+        stats: { stars: 1200, forks: 380, followers: 96 }
+      },
+      metadata: {
+        env: "production",
+        version: "v2.5.0",
+        features: {
+          darkTheme: true,
+          offlineSupport: true,
+          cloudSync: null
+        }
       }
     },
     timestamp: 1727431200
   };
 
+  // ==========================================
+  // 1. 高度自由拉伸拖动调节 (Resize Logic)
+  // ==========================================
+  const DEFAULT_EDITOR_HEIGHT = 420;
+  const MIN_EDITOR_HEIGHT = 260;
+  const MAX_EDITOR_HEIGHT = 1600;
+
+  function applyWorkspaceHeight(height, save = true) {
+    const clamped = Math.max(MIN_EDITOR_HEIGHT, Math.min(MAX_EDITOR_HEIGHT, Math.round(height)));
+    if (editorWorkspace) editorWorkspace.style.minHeight = `${clamped}px`;
+    if (inputEl) inputEl.style.minHeight = `${clamped - 40}px`;
+    if (outputViewport) outputViewport.style.minHeight = `${clamped - 40}px`;
+    if (currentHeightBadge) currentHeightBadge.textContent = `${clamped}px`;
+    if (save) {
+      try {
+        localStorage.setItem('devtools_json_editor_height', String(clamped));
+      } catch (err) {}
+    }
+    return clamped;
+  }
+
+  // 从本地存储读取上次用户拖拽保存的高度
+  try {
+    const savedHeight = localStorage.getItem('devtools_json_editor_height');
+    if (savedHeight && !isNaN(Number(savedHeight))) {
+      applyWorkspaceHeight(Number(savedHeight), false);
+    } else {
+      applyWorkspaceHeight(DEFAULT_EDITOR_HEIGHT, false);
+    }
+  } catch (err) {
+    applyWorkspaceHeight(DEFAULT_EDITOR_HEIGHT, false);
+  }
+
+  // 底部拖动条鼠标按住拉拽
+  if (resizeBar) {
+    let isDragging = false;
+    let startY = 0;
+    let startHeight = DEFAULT_EDITOR_HEIGHT;
+
+    resizeBar.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      startY = e.clientY;
+      startHeight = inputEl ? inputEl.offsetHeight + 40 : editorWorkspace.offsetHeight;
+      document.body.style.cursor = 'ns-resize';
+      document.body.style.userSelect = 'none';
+      e.preventDefault();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const deltaY = e.clientY - startY;
+      applyWorkspaceHeight(startHeight + deltaY, false);
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      const finalH = inputEl ? inputEl.offsetHeight + 40 : editorWorkspace.offsetHeight;
+      applyWorkspaceHeight(finalH, true);
+    });
+
+    // 双击重置为默认高度 420px
+    resizeBar.addEventListener('dblclick', () => {
+      applyWorkspaceHeight(DEFAULT_EDITOR_HEIGHT, true);
+      window.showToast('已重置为默认高度 (420px)');
+    });
+  }
+
+  // 监听左侧 textarea 的原生右下角 resize 拖拽，联动调整右侧输出框高度
+  if (window.ResizeObserver && inputEl) {
+    let resizeTimer = null;
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const newH = entry.contentRect.height + 40;
+        if (outputViewport && Math.abs(outputViewport.offsetHeight - newH) > 5) {
+          outputViewport.style.minHeight = `${newH - 40}px`;
+          if (editorWorkspace) editorWorkspace.style.minHeight = `${newH}px`;
+          if (currentHeightBadge) currentHeightBadge.textContent = `${Math.round(newH)}px`;
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            try {
+              localStorage.setItem('devtools_json_editor_height', String(Math.round(newH)));
+            } catch (err) {}
+          }, 300);
+        }
+      }
+    });
+    ro.observe(inputEl);
+  }
+
+  // ==========================================
+  // 2. JSON 层级可折叠括号树形渲染器 (Tree Engine)
+  // ==========================================
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function createToggleSvg() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'w-3 h-3');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('stroke', 'currentColor');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    path.setAttribute('stroke-width', '2.5');
+    path.setAttribute('d', 'M19 9l-7 7-7-7');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function buildJsonNode(val, key = null, isLast = true, level = 1) {
+    const isObject = val !== null && typeof val === 'object' && !Array.isArray(val);
+    const isArray = Array.isArray(val);
+    const isComplex = isObject || isArray;
+
+    const nodeEl = document.createElement('div');
+    nodeEl.className = isComplex ? 'json-node' : 'json-node json-primitive-node';
+    nodeEl.dataset.level = String(level);
+
+    if (isComplex) {
+      const keys = Object.keys(val);
+      const itemCount = keys.length;
+      const openChar = isArray ? '[' : '{';
+      const closeChar = isArray ? ']' : '}';
+
+      // 1. 节点头部行
+      const headerLine = document.createElement('div');
+      headerLine.className = 'json-line select-text';
+
+      // 折叠按钮
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'json-toggle-btn';
+      toggleBtn.title = '点击展开/折叠';
+      toggleBtn.appendChild(createToggleSvg());
+      headerLine.appendChild(toggleBtn);
+
+      // Key 键名
+      if (key !== null) {
+        const keySpan = document.createElement('span');
+        keySpan.className = 'json-key';
+        keySpan.textContent = `"${key}"`;
+        headerLine.appendChild(keySpan);
+
+        const colonSpan = document.createElement('span');
+        colonSpan.className = 'json-colon';
+        colonSpan.textContent = ': ';
+        headerLine.appendChild(colonSpan);
+      }
+
+      // 开括号
+      const openBracket = document.createElement('span');
+      openBracket.className = 'json-bracket json-open-bracket';
+      openBracket.textContent = openChar;
+      headerLine.appendChild(openBracket);
+
+      // 折叠时显示的摘要标签 (如: ... 3 项)
+      const collapsedTag = document.createElement('span');
+      collapsedTag.className = 'json-collapsed-tag';
+      collapsedTag.textContent = `... ${itemCount} ${isArray ? '项' : '属性'}`;
+      collapsedTag.title = '点击展开此层级';
+      headerLine.appendChild(collapsedTag);
+
+      // 折叠时的闭括号
+      const collapsedClose = document.createElement('span');
+      collapsedClose.className = 'json-bracket json-collapsed-close';
+      collapsedClose.textContent = closeChar;
+      headerLine.appendChild(collapsedClose);
+
+      // 折叠时的逗号
+      if (!isLast) {
+        const collapsedComma = document.createElement('span');
+        collapsedComma.className = 'json-comma json-collapsed-comma';
+        collapsedComma.textContent = ',';
+        headerLine.appendChild(collapsedComma);
+      }
+
+      nodeEl.appendChild(headerLine);
+
+      // 2. 子元素容器 (带左侧连接线)
+      const childrenBox = document.createElement('div');
+      childrenBox.className = 'json-children json-indent-line';
+
+      if (itemCount === 0) {
+        const emptyHint = document.createElement('div');
+        emptyHint.className = 'text-slate-400 text-xs italic py-0.5';
+        emptyHint.textContent = '(空)';
+        childrenBox.appendChild(emptyHint);
+      } else {
+        keys.forEach((childKey, idx) => {
+          const childVal = val[childKey];
+          const isChildLast = idx === itemCount - 1;
+          const childNode = buildJsonNode(childVal, isArray ? null : childKey, isChildLast, level + 1);
+          childrenBox.appendChild(childNode);
+        });
+      }
+      nodeEl.appendChild(childrenBox);
+
+      // 3. 闭合括号行
+      const closeLine = document.createElement('div');
+      closeLine.className = 'json-line json-close-line select-text';
+
+      const spacer = document.createElement('span');
+      spacer.className = 'w-4 mr-0.5 inline-block shrink-0';
+      closeLine.appendChild(spacer);
+
+      const closeBracket = document.createElement('span');
+      closeBracket.className = 'json-bracket json-close-bracket';
+      closeBracket.textContent = closeChar;
+      closeLine.appendChild(closeBracket);
+
+      if (!isLast) {
+        const comma = document.createElement('span');
+        comma.className = 'json-comma';
+        comma.textContent = ',';
+        closeLine.appendChild(comma);
+      }
+      nodeEl.appendChild(closeLine);
+
+      // 4. 事件绑定：点击折叠/展开
+      const toggleCollapse = (e) => {
+        if (e) e.stopPropagation();
+        nodeEl.classList.toggle('is-collapsed');
+      };
+      toggleBtn.addEventListener('click', toggleCollapse);
+      collapsedTag.addEventListener('click', toggleCollapse);
+
+      // 括号配对高亮：悬停开括号或闭括号时，配对高亮
+      const highlightPair = () => {
+        openBracket.classList.add('matched-bracket');
+        closeBracket.classList.add('matched-bracket');
+        collapsedClose.classList.add('matched-bracket');
+      };
+      const clearPair = () => {
+        openBracket.classList.remove('matched-bracket');
+        closeBracket.classList.remove('matched-bracket');
+        collapsedClose.classList.remove('matched-bracket');
+      };
+      openBracket.addEventListener('mouseenter', highlightPair);
+      openBracket.addEventListener('mouseleave', clearPair);
+      closeBracket.addEventListener('mouseenter', highlightPair);
+      closeBracket.addEventListener('mouseleave', clearPair);
+      collapsedClose.addEventListener('mouseenter', highlightPair);
+      collapsedClose.addEventListener('mouseleave', clearPair);
+
+    } else {
+      // 简单基本类型 (String, Number, Boolean, Null)
+      const line = document.createElement('div');
+      line.className = 'json-line select-text pl-5';
+
+      if (key !== null) {
+        const keySpan = document.createElement('span');
+        keySpan.className = 'json-key';
+        keySpan.textContent = `"${key}"`;
+        line.appendChild(keySpan);
+
+        const colonSpan = document.createElement('span');
+        colonSpan.className = 'json-colon';
+        colonSpan.textContent = ': ';
+        line.appendChild(colonSpan);
+      }
+
+      const valSpan = document.createElement('span');
+      if (typeof val === 'string') {
+        valSpan.className = 'json-val-string';
+        valSpan.textContent = JSON.stringify(val);
+      } else if (typeof val === 'number') {
+        valSpan.className = 'json-val-number';
+        valSpan.textContent = String(val);
+      } else if (typeof val === 'boolean') {
+        valSpan.className = 'json-val-boolean';
+        valSpan.textContent = String(val);
+      } else if (val === null) {
+        valSpan.className = 'json-val-null';
+        valSpan.textContent = 'null';
+      }
+      line.appendChild(valSpan);
+
+      if (!isLast) {
+        const comma = document.createElement('span');
+        comma.className = 'json-comma';
+        comma.textContent = ',';
+        line.appendChild(comma);
+      }
+
+      nodeEl.appendChild(line);
+    }
+
+    return nodeEl;
+  }
+
+  function renderTreeFromObject(obj) {
+    if (!treeContent) return;
+    treeContent.innerHTML = '';
+    const rootTree = buildJsonNode(obj, null, true, 1);
+    treeContent.appendChild(rootTree);
+  }
+
+  // 折叠控制：展开全部
+  function expandAllTree() {
+    if (!treeContent) return;
+    const nodes = treeContent.querySelectorAll('.json-node.is-collapsed');
+    nodes.forEach(n => n.classList.remove('is-collapsed'));
+    window.showToast('已展开所有层级括号');
+  }
+
+  // 折叠控制：收起全部 (保留最外层)
+  function collapseAllTree() {
+    if (!treeContent) return;
+    const nodes = treeContent.querySelectorAll('.json-node');
+    nodes.forEach((n, idx) => {
+      if (idx !== 0) n.classList.add('is-collapsed');
+    });
+    window.showToast('已折叠所有子层级');
+  }
+
+  // 折叠控制：折叠到指定深度
+  function collapseToLevel(targetLevel) {
+    if (!treeContent) return;
+    const nodes = treeContent.querySelectorAll('.json-node');
+    nodes.forEach(n => {
+      const lvl = parseInt(n.dataset.level || '1', 10);
+      if (lvl >= targetLevel) {
+        n.classList.add('is-collapsed');
+      } else {
+        n.classList.remove('is-collapsed');
+      }
+    });
+    window.showToast(`已折叠第 ${targetLevel} 层及更深层级`);
+  }
+
+  document.getElementById('btn-tree-expand-all')?.addEventListener('click', expandAllTree);
+  document.getElementById('btn-tree-collapse-all')?.addEventListener('click', collapseAllTree);
+  document.getElementById('btn-tree-collapse-2')?.addEventListener('click', () => collapseToLevel(2));
+
+  // ==========================================
+  // 3. 视图模式切换 (折叠树视图 VS 纯文本)
+  // ==========================================
+  function switchViewMode(mode) {
+    activeViewMode = mode;
+    if (mode === 'tree') {
+      viewModeTreeBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-600 text-white shadow-2xs transition-colors flex items-center gap-1';
+      viewModeTextBtn.className = 'px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-indigo-600 rounded-md transition-colors flex items-center gap-1';
+      treeWrapper.classList.remove('hidden');
+      outputEl.classList.add('hidden');
+      if (treeControls) treeControls.classList.remove('hidden');
+    } else {
+      viewModeTextBtn.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-indigo-600 text-white shadow-2xs transition-colors flex items-center gap-1';
+      viewModeTreeBtn.className = 'px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-indigo-600 rounded-md transition-colors flex items-center gap-1';
+      outputEl.classList.remove('hidden');
+      treeWrapper.classList.add('hidden');
+      if (treeControls) treeControls.classList.add('hidden');
+    }
+  }
+
+  viewModeTreeBtn?.addEventListener('click', () => switchViewMode('tree'));
+  viewModeTextBtn?.addEventListener('click', () => switchViewMode('text'));
+
+  // 剪贴板快速粘贴
+  document.getElementById('btn-paste-input')?.addEventListener('click', async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text) {
+        inputEl.value = text;
+        updateInputStats();
+        handleFormat(2);
+        window.showToast('已从剪贴板粘贴内容');
+      } else {
+        window.showToast('剪贴板为空', true);
+      }
+    } catch (err) {
+      inputEl.focus();
+      window.showToast('请直接在输入框中使用 Ctrl+V 粘贴', false);
+    }
+  });
+
+  // ==========================================
+  // 4. 核心格式化与转换逻辑
+  // ==========================================
   function updateInputStats() {
     const val = inputEl.value;
     const lines = val ? val.split('\n').length : 0;
@@ -353,21 +1001,17 @@ const webAppSchema = {
     }
     const t0 = performance.now();
     try {
-      // 允许简单松散 JSON，先尝试直接 JSON.parse
-      let obj;
-      try {
-        obj = JSON.parse(raw);
-      } catch (err) {
-        // 尝试自动修复单引号或非法末尾逗号
-        const relaxed = raw
-          .replace(/,\s*([}\]])/g, '$1')
-          .replace(/'/g, '"');
-        obj = JSON.parse(relaxed);
-      }
+      const obj = JSON.parse(raw);
+      currentParsedObject = obj;
       const formatted = JSON.stringify(obj, null, spaces);
       outputEl.value = formatted;
+      
+      // 渲染带层级括号与折叠按钮的树形视图
+      renderTreeFromObject(obj);
+      switchViewMode('tree');
+
       const t1 = performance.now();
-      showStatus('✓ JSON 校验成功，已完成格式化排版', true, t1 - t0);
+      showStatus('✓ JSON 校验成功，已完成格式化与层级括号树构建', true, t1 - t0);
       window.showToast('格式化成功');
       outputStats.textContent = `${formatted.length} 字符`;
     } catch (e) {
@@ -381,8 +1025,11 @@ const webAppSchema = {
     if (!raw) return;
     try {
       const obj = JSON.parse(raw);
+      currentParsedObject = obj;
       const minified = JSON.stringify(obj);
       outputEl.value = minified;
+      renderTreeFromObject(obj);
+      switchViewMode('text'); // 单行压缩适合查看文本
       showStatus('✓ 已压缩为紧凑单行格式', true);
       window.showToast('压缩成功');
     } catch (e) {
@@ -395,6 +1042,7 @@ const webAppSchema = {
     if (!raw) return;
     const escaped = JSON.stringify(raw);
     outputEl.value = escaped;
+    switchViewMode('text');
     showStatus('✓ 已完成转义', true);
     window.showToast('已转义');
   }
@@ -403,15 +1051,25 @@ const webAppSchema = {
     const raw = inputEl.value.trim();
     if (!raw) return;
     try {
+      let unescaped = '';
       if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) {
-        outputEl.value = JSON.parse(raw);
+        unescaped = JSON.parse(raw);
       } else {
-        outputEl.value = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+        unescaped = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
       }
+      outputEl.value = unescaped;
+      // 尝试解析反转义后的 JSON
+      try {
+        const obj = JSON.parse(unescaped);
+        currentParsedObject = obj;
+        renderTreeFromObject(obj);
+      } catch (err) {}
+      switchViewMode('text');
       showStatus('✓ 已去除转义', true);
       window.showToast('已反转义');
     } catch (e) {
       outputEl.value = raw.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+      switchViewMode('text');
       showStatus('✓ 已执行正则反转义', true);
     }
   }
@@ -423,7 +1081,7 @@ const webAppSchema = {
       return Object.keys(obj).sort().reduce((acc, key) => {
         acc[key] = sortObjectKeys(obj[key]);
         return acc;
-      }, {});
+      }, Object.create(null));
     }
     return obj;
   }
@@ -434,7 +1092,10 @@ const webAppSchema = {
     try {
       const obj = JSON.parse(raw);
       const sorted = sortObjectKeys(obj);
+      currentParsedObject = sorted;
       outputEl.value = JSON.stringify(sorted, null, 2);
+      renderTreeFromObject(sorted);
+      switchViewMode('tree');
       showStatus('✓ 已递归升序排序所有 Key', true);
       window.showToast('Key 已排序');
     } catch (e) {
@@ -444,7 +1105,6 @@ const webAppSchema = {
 
   // JSON 转 TypeScript Interface 生成器
   function jsonToTs(val, name = 'RootObject') {
-    let result = '';
     function parseType(v, indent = '  ') {
       if (v === null) return 'any';
       if (Array.isArray(v)) {
@@ -461,8 +1121,7 @@ const webAppSchema = {
       }
       return typeof v;
     }
-    result = `export interface ${name} ${parseType(val)}\n`;
-    return result;
+    return `export interface ${name} ${parseType(val)}\n`;
   }
 
   // JSON 转 Go Struct 生成器
@@ -506,6 +1165,7 @@ const webAppSchema = {
     try {
       const obj = JSON.parse(raw);
       outputEl.value = jsonToTs(obj);
+      switchViewMode('text');
       showStatus('✓ 已生成 TypeScript Interface 接口定义', true);
       window.showToast('已生成 TypeScript 接口');
     } catch (e) {
@@ -519,6 +1179,7 @@ const webAppSchema = {
     try {
       const obj = JSON.parse(raw);
       outputEl.value = jsonToGo(obj);
+      switchViewMode('text');
       showStatus('✓ 已生成 Go 语言 Struct 结构体', true);
       window.showToast('已生成 Go 结构体');
     } catch (e) {
@@ -535,6 +1196,7 @@ const webAppSchema = {
   document.getElementById('btn-clear')?.addEventListener('click', () => {
     inputEl.value = '';
     outputEl.value = '';
+    if (treeContent) treeContent.innerHTML = '';
     statusBar.classList.add('hidden');
     updateInputStats();
     outputStats.textContent = '';
@@ -542,7 +1204,8 @@ const webAppSchema = {
   });
 
   document.getElementById('btn-copy-output')?.addEventListener('click', () => {
-    window.copyToClipboard(outputEl.value, '已复制结果到剪贴板！');
+    const textToCopy = outputEl.value || (currentParsedObject ? JSON.stringify(currentParsedObject, null, 2) : '');
+    window.copyToClipboard(textToCopy, '已复制格式化 JSON 到剪贴板！');
   });
 
   document.getElementById('btn-download-output')?.addEventListener('click', () => {
