@@ -3,5 +3,3 @@ Allow: /
 
 # Sitemaps
 Sitemap: https://json.suanss.com/sitemap.xml
-# Also expose the generated URL list directly for crawler discovery.
-Sitemap: https://json.suanss.com/sitemap-0.xml

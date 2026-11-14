@@ -1,7 +1,11 @@
 # Cloudflare Pages 重定向规则
-/tools/json       /tools/json-formatter  301
-/json             /tools/json-formatter  301
-/base64           /tools/base64          301
-/md5              /tools/hash            301
-/timestamp        /tools/timestamp       301
-/regex            /tools/regex           301
+/tools/json       /tools/json-formatter/  301
+/json             /tools/json-formatter/  301
+/base64           /tools/base64/          301
+/md5              /tools/hash/            301
+/timestamp        /tools/timestamp/       301
+/regex            /tools/regex/           301
+
+# Sitemap 兼容性 301 重定向 (防止历史抓取 404)
+/sitemap-0.xml     /sitemap.xml           301
+/sitemap-index.xml /sitemap.xml           301
