@@ -6,8 +6,16 @@ async function get(path, options = {}) {
   return { response, body: await response.text() };
 }
 
-const { response, body } = await get('/sitemap-0.xml');
+const { response, body } = await get('/sitemap.xml');
 assert.equal(response.status, 200);
+assert.equal(response.url, `${origin}/sitemap.xml`, 'primary sitemap should not redirect');
+assert(body.includes('<urlset ') && !body.includes('<sitemapindex'), 'primary sitemap directly lists pages');
+assert(!body.includes('<lastmod>'), 'build time must not be published as every page modification date');
+for (const legacy of ['/sitemap-0.xml', '/sitemap-index.xml']) {
+  const { response: redirect } = await get(legacy, { redirect: 'manual' });
+  assert.equal(redirect.status, 301, legacy);
+  assert.equal(redirect.headers.get('location'), '/sitemap.xml', legacy);
+}
 const urls = [...body.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
 assert.equal(urls.length, 21);
 // 限制并发，核对 sitemap 中的最终网址都可公开读取。

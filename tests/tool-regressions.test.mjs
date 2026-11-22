@@ -36,11 +36,20 @@ test('cron checks every field and does not mislabel constrained schedules', () =
 
 function setupJsonTool() {
   const elements = new Map();
+  const createElement = () => ({
+    value: '', textContent: '', style: {}, dataset: {}, children: [],
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    addEventListener() {}, setAttribute() {}, querySelectorAll() { return []; },
+    appendChild(child) { this.children.push(child); return child; },
+  });
   const get = id => {
-    if (!elements.has(id)) elements.set(id, { value: '', textContent: '', classList: { add() {}, remove() {} }, addEventListener() {} });
+    if (!elements.has(id)) elements.set(id, createElement());
     return elements.get(id);
   };
-  const context = vm.createContext({ document: { getElementById: get, addEventListener() {} }, window: { showToast() {} }, performance });
+  const context = vm.createContext({
+    document: { getElementById: get, querySelectorAll() { return []; }, createElement, createElementNS: createElement, addEventListener() {} },
+    window: { showToast() {}, addEventListener() {} }, performance,
+  });
   const source = fs.readFileSync(new URL('../src/pages/tools/json-formatter.astro', import.meta.url), 'utf8');
   const script = source.match(/<script is:inline>([\s\S]*?)<\/script>/)[1];
   vm.runInContext(script, context);
@@ -53,6 +62,7 @@ test('JSON formatting preserves punctuation inside strings and rejects invalid J
   get('json-input').value = raw;
   vm.runInContext('handleFormat(2)', context);
   assert.deepEqual(JSON.parse(get('json-output').value), JSON.parse(raw));
+  assert.match(get('json-status-msg').textContent, /校验成功/);
   get('json-output').value = '';
   get('json-input').value = '{"text":"keep ,}",}';
   vm.runInContext('handleFormat(2)', context);

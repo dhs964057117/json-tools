@@ -59,14 +59,18 @@ for (const file of htmlFiles) {
   if (file.startsWith(`tools${path.sep}`) || file.startsWith('tools/')) assert(html.includes('id="tool-help-title"'), `${file}: missing tool help`);
 }
 
-const sitemap = fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8');
+const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
+assert(sitemap.includes('<urlset ') && !sitemap.includes('<sitemapindex'), 'primary sitemap must directly list canonical pages');
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
 assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, 'duplicate sitemap URL');
 assert.deepEqual(sitemapUrls.sort(), indexedPages.sort(), 'sitemap and indexable HTML must match');
 assert(!sitemap.includes('<lastmod>'), 'do not invent modification dates on every build');
-for (const file of ['sitemap.xml', 'sitemap-index.xml']) {
-  const index = fs.readFileSync(path.join(dist, file), 'utf8');
-  assert(index.includes(`<loc>${origin}/sitemap-0.xml</loc>`), `${file}: incorrect sitemap index`);
+const redirects = fs.readFileSync(path.join(dist, '_redirects'), 'utf8');
+for (const legacy of ['/sitemap-0.xml', '/sitemap-index.xml']) {
+  assert(redirects.split(/\r?\n/).some(line => {
+    const [source, target, status] = line.trim().split(/\s+/);
+    return source === legacy && target === '/sitemap.xml' && status === '301';
+  }), `${legacy}: preserve the previously submitted sitemap entry`);
 }
 assert(fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8').includes(`Sitemap: ${origin}/sitemap.xml`));
 assert(fs.readFileSync(path.join(dist, 'ads.txt'), 'utf8').includes('google.com, pub-1351402912518551, DIRECT, f08c47fec0942fa0'));

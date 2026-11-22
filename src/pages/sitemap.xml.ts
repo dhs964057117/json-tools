@@ -1,54 +1,46 @@
 import type { APIRoute } from 'astro';
 import { siteConfig } from '../config/site';
 
-interface SitemapEntry {
-  path: string;
-  changefreq: 'daily' | 'weekly' | 'monthly';
-  priority: string;
-}
+const paths: string[] = [
+  // 首页
+  '/',
 
-const entries: SitemapEntry[] = [
-  // 首页 (最高优先级)
-  { path: '/', changefreq: 'daily', priority: '1.0' },
-
-  // 12 款核心工具页 (高优先级)
-  { path: '/tools/json-formatter/', changefreq: 'weekly', priority: '0.9' },
-  { path: '/tools/base64/', changefreq: 'weekly', priority: '0.9' },
-  { path: '/tools/hash/', changefreq: 'weekly', priority: '0.9' },
-  { path: '/tools/timestamp/', changefreq: 'weekly', priority: '0.9' },
-  { path: '/tools/regex/', changefreq: 'weekly', priority: '0.9' },
-  { path: '/tools/jwt/', changefreq: 'weekly', priority: '0.9' },
-  { path: '/tools/diff/', changefreq: 'weekly', priority: '0.8' },
-  { path: '/tools/generator/', changefreq: 'weekly', priority: '0.8' },
-  { path: '/tools/html-entity/', changefreq: 'weekly', priority: '0.8' },
-  { path: '/tools/cron/', changefreq: 'weekly', priority: '0.8' },
-  { path: '/tools/http-status/', changefreq: 'weekly', priority: '0.8' },
-  { path: '/tools/url-encoder/', changefreq: 'weekly', priority: '0.8' },
+  // 12 款核心工具页
+  '/tools/json-formatter/',
+  '/tools/base64/',
+  '/tools/hash/',
+  '/tools/timestamp/',
+  '/tools/regex/',
+  '/tools/jwt/',
+  '/tools/diff/',
+  '/tools/generator/',
+  '/tools/html-entity/',
+  '/tools/cron/',
+  '/tools/http-status/',
+  '/tools/url-encoder/',
 
   // 指南与技术教程
-  { path: '/guides/', changefreq: 'weekly', priority: '0.8' },
-  { path: '/guides/json-validation/', changefreq: 'monthly', priority: '0.7' },
-  { path: '/guides/base64-url-safe/', changefreq: 'monthly', priority: '0.7' },
-  { path: '/guides/unix-timezone/', changefreq: 'monthly', priority: '0.7' },
+  '/guides/',
+  '/guides/json-validation/',
+  '/guides/json-bigint-precision/',
+  '/guides/base64-url-safe/',
+  '/guides/unix-timezone/',
+  '/guides/jwt-debug-common-errors/',
 
   // 站点规范与合规页面
-  { path: '/about/', changefreq: 'monthly', priority: '0.5' },
-  { path: '/contact/', changefreq: 'monthly', priority: '0.5' },
-  { path: '/privacy/', changefreq: 'monthly', priority: '0.5' },
-  { path: '/terms/', changefreq: 'monthly', priority: '0.5' },
+  '/about/',
+  '/contact/',
+  '/privacy/',
+  '/terms/',
 ];
 
 export const GET: APIRoute = () => {
-  const today = new Date().toISOString().split('T')[0];
   const baseUrl = siteConfig.url.replace(/\/+$/, '');
 
-  const urlsXml = entries
+  const urlsXml = paths
     .map(
-      (entry) => `  <url>
-    <loc>${baseUrl}${entry.path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
+      (pathname) => `  <url>
+    <loc>${baseUrl}${pathname}</loc>
   </url>`
     )
     .join('\n');

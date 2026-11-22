@@ -26,8 +26,8 @@ npm run preview
 - 工具名称、真实功能描述、联系邮箱与广告设置：`src/config/site.ts`。
 - 工具的独立步骤、可复现示例、边界与技术依据：`src/data/tool-help.ts`。
 - 使用指南：`src/pages/guides/*.md`。修改正文后才更新对应日期。
-- 新增页面时由 `@astrojs/sitemap` 自动生成 URL 清单，不需要手工重复维护。
-- `sitemap.xml` 保留 Search Console 原有入口，指向自动生成的 `sitemap-0.xml`。`sitemap-index.xml` 也指向相同清单。
+- `src/pages/sitemap.xml.ts` 直接生成 URL 清单。新增可索引页面时同步维护其中的 `entries`，SEO 校验会核对地图与实际页面是否一致。
+- `sitemap.xml` 是主入口，历史已提交的 `sitemap-0.xml` 与 `sitemap-index.xml` 保留单次 301 到主入口。没有可靠的逐页修改记录时省略 `lastmod`，不要使用每次构建的时间代替页面修改时间。
 - 站内链接、canonical 和 sitemap 统一使用结尾斜杠。404 不声明 canonical，设为 `noindex`。
 
 ## AdSense
