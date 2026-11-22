@@ -22,6 +22,7 @@ for (const file of htmlFiles) {
   assert(!descriptions.has(description), `${file}: duplicate description`);
   titles.add(title); descriptions.add(description);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: expected one h1`);
+  assert(/<link\b[^>]*rel="stylesheet"[^>]*href="\/_astro\/[^"]+\.css"/.test(html), `${file}: missing compiled _astro stylesheet link`);
   assert(!/support@yourdomain\.com|GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE|ca-pub-XXXXXXXXXXXXXXXX/.test(html), `${file}: template placeholder`);
   assert(!/data-ad-slot=|pagead\/js\/adsbygoogle\.js/.test(html), `${file}: ads must stay disabled during review preparation`);
   const canonicalTags = [...html.matchAll(/<link\b[^>]*rel="canonical"[^>]*>/g)];
