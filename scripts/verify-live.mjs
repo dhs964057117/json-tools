@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 const origin = 'https://json.suanss.com';
 async function get(path, options = {}) {
@@ -17,7 +18,10 @@ for (const legacy of ['/sitemap-0.xml', '/sitemap-index.xml']) {
   assert.equal(redirect.headers.get('location'), '/sitemap.xml', legacy);
 }
 const urls = [...body.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-assert.equal(urls.length, 21);
+const localMap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
+const expected = [...localMap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+assert(expected.length > 0, 'build the site before checking production');
+assert.deepEqual([...urls].sort(), expected.sort(), 'live URLs must match the built sitemap');
 // 限制并发，核对 sitemap 中的最终网址都可公开读取。
 for (let offset = 0; offset < urls.length; offset += 4) {
   await Promise.all(urls.slice(offset, offset + 4).map(async url => {
