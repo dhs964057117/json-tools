@@ -13,7 +13,7 @@ export const toolHelp: Record<string, ToolHelp> = {
     purpose: '适合检查接口响应、整理配置文件，以及为现有 JSON 数据生成类型草稿。格式化只改变排版；校验失败时请先修正输入，不要将 JavaScript 对象字面量当成 JSON。',
     steps: ['把完整 JSON 放入左侧输入框，点击“格式化 (2空格)”或“4空格”。', '根据状态栏排查双引号、尾随逗号和未转义字符，再查看右侧输出。', '按需压缩、排序或生成类型草稿；复制和下载前核对字段及数字精度。'],
     example: { input: '{"name":"DevTools","enabled":true}', output: '{\n  "name": "DevTools",\n  "enabled": true\n}', action: '点击“格式化 (2空格)”' },
-    limits: ['严格遵循 JSON.parse 规则，不会自动替换单引号或删除字符串中的逗号。', 'JavaScript 数值超过安全整数范围可能失去精度；订单号、账号等长数字应在源数据中表示为字符串。重复键可能被后值覆盖。', 'TypeScript / Go 输出从样本推断，不等同于完整 Schema；混合类型数组、可选字段和复杂键名需要人工复核。'],
+    limits: ['严格遵循 JSON.parse 规则，不会自动替换单引号或删除字符串中的逗号。', '格式化、压缩和排序保留数字原文，无法恢复上游已舍入的数字。重复键只保留最后一个值。接口中的长订单号仍建议使用字符串。', 'TypeScript / Go 输出从样本推断，不等同于完整 Schema；混合类型数组、可选字段和复杂键名需要人工复核。'],
     related: ['diff', 'jwt', 'url-encoder'],
     guide: { slug: 'json-validation', title: '接口 JSON 报错：从语法检查到长整数保护' },
     reference: { title: 'JSON 数据交换格式（RFC 8259）', url: 'https://www.rfc-editor.org/rfc/rfc8259' },

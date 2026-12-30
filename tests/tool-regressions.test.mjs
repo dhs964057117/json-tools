@@ -70,6 +70,26 @@ test('JSON formatting preserves punctuation inside strings and rejects invalid J
   assert.equal(get('json-output').value, '');
 });
 
+test('preserve number tokens across formatting, minification, sorting and tree view', () => {
+  const { context, get } = setupJsonTool();
+  const raw = '{"z":[1859234567890123456,-0,1.200,1e+400],"0":"id \\"123\\"","a":-9007199254740993}';
+  get('json-input').value = raw;
+  for (const action of ['handleFormat(4)', 'handleMinify()', 'handleSortKeys()']) {
+    vm.runInContext(action, context);
+    const output = get('json-output').value;
+    assert.match(output, /1859234567890123456,\s*-0,\s*1\.200,\s*1e\+400/);
+    assert.ok(output.includes('-9007199254740993'));
+    assert.equal(JSON.parse(output)['0'], 'id "123"');
+    if (action === 'handleMinify()') assert.equal(output, raw);
+    if (action === 'handleSortKeys()') assert.ok(output.indexOf('"a"') < output.indexOf('"z"'));
+    const number = vm.runInContext("buildJsonNode(currentParsedObject.z[0]).children[0].children[0].textContent", context);
+    assert.equal(number, '1859234567890123456');
+  }
+  get('json-input').value = '[01]';
+  vm.runInContext('handleMinify()', context);
+  assert.match(get('json-status-msg').textContent, /语法错误/);
+});
+
 test('JSON key sorting preserves special property names', () => {
   const { context } = setupJsonTool();
   const result = vm.runInContext('JSON.stringify(sortObjectKeys(JSON.parse(\'{"name":"demo","__proto__":{"a":1}}\')))', context);

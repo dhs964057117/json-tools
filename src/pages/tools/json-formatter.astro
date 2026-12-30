@@ -352,13 +352,13 @@ const webAppSchema = {
     <section>
       <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
         <span class="w-2 h-6 bg-indigo-600 rounded-full"></span>
-        什么是 JSON 格式化与在线校验？
+        怎样确认格式化没有改写订单号？
       </h2>
       <p>
-        <strong>JSON (JavaScript Object Notation)</strong> 是现代互联网中最广泛通用的轻量级数据交换格式，具有语言无关、结构紧凑、易于解析的特点。然而，在实际的 API 联调、日志分析或网络抓包过程中，服务端返回的 JSON 数据通常为了节省网络带宽而进行了极端压缩（去除了所有换行与空格），极其难以人工阅读和排查异常。
+        试着粘贴 <code class="break-all">{'{"orderId":1859234567890123456,"amount":12.00}'}</code>，先格式化，再切换到纯文本或单行压缩。订单号应以 <strong>3456</strong> 结尾，金额应保留 <strong>12.00</strong>。树形视图和复制结果使用同一份数字原文。
       </p>
       <p class="mt-3">
-        本 <strong>JSON 在线格式化与校验工具</strong> 能够将杂乱紧凑的 JSON 字符串根据层级语法树重新排列，并辅以精确的 2 空格或 4 空格缩进，同时对括号匹配、字符串转义、数值类型、布尔值等语法错误进行定位提示，让数据结构一目了然。
+        如果粘贴前尾数已变成 3500，请从浏览器网络面板的 Response 重新复制原始响应。工具无法恢复上游已舍入的数字。<a class="text-indigo-700 underline" href="/guides/json-bigint-precision/">查看前后端排查步骤</a>。
       </p>
     </section>
 
@@ -724,8 +724,30 @@ const webAppSchema = {
     return svg;
   }
 
+  // Match quoted strings as a whole so digits inside keys and strings stay untouched.
+  const jsonTokens = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+  class NumberToken {
+    constructor(source) { this.source = source; }
+    toString() { return this.source; }
+  }
+
+  function parseExact(raw) {
+    JSON.parse(raw); // Validate before replacing numbers, including leading zeroes.
+    const numbers = [];
+    const indexed = raw.replace(jsonTokens, token =>
+      token.startsWith('"') ? token : String(numbers.push(new NumberToken(token)) - 1));
+    return JSON.parse(indexed, (_, value) => typeof value === 'number' ? numbers[value] : value);
+  }
+
+  function stringifyExact(value, spaces) {
+    const numbers = [];
+    const indexed = JSON.stringify(value, (_, item) =>
+      item instanceof NumberToken ? numbers.push(item.source) - 1 : item, spaces);
+    return indexed.replace(jsonTokens, token => token.startsWith('"') ? token : numbers[+token]);
+  }
+
   function buildJsonNode(val, key = null, isLast = true, level = 1) {
-    const isObject = val !== null && typeof val === 'object' && !Array.isArray(val);
+    const isObject = val !== null && typeof val === 'object' && !Array.isArray(val) && !(val instanceof NumberToken);
     const isArray = Array.isArray(val);
     const isComplex = isObject || isArray;
 
@@ -909,7 +931,7 @@ const webAppSchema = {
       if (typeof val === 'string') {
         valSpan.className = 'json-val-string';
         valSpan.textContent = JSON.stringify(val);
-      } else if (typeof val === 'number') {
+      } else if (typeof val === 'number' || val instanceof NumberToken) {
         valSpan.className = 'json-val-number';
         valSpan.textContent = String(val);
       } else if (typeof val === 'boolean') {
@@ -1047,9 +1069,9 @@ const webAppSchema = {
     }
     const t0 = performance.now();
     try {
-      const obj = JSON.parse(raw);
+      const obj = parseExact(raw);
       currentParsedObject = obj;
-      const formatted = JSON.stringify(obj, null, spaces);
+      const formatted = stringifyExact(obj, spaces);
       outputEl.value = formatted;
       
       // 渲染带层级括号与折叠按钮的树形视图
@@ -1070,9 +1092,10 @@ const webAppSchema = {
     const raw = inputEl.value.trim();
     if (!raw) return;
     try {
-      const obj = JSON.parse(raw);
+      const obj = parseExact(raw);
       currentParsedObject = obj;
-      const minified = JSON.stringify(obj);
+      // Strip whitespace outside strings only, keeping the input's key order and escapes.
+      const minified = raw.replace(/"(?:[^"\\]|\\.)*"|\s+/g, token => token.startsWith('"') ? token : '');
       outputEl.value = minified;
       renderTreeFromObject(obj);
       switchViewMode('text'); // 单行压缩适合查看文本
@@ -1106,7 +1129,7 @@ const webAppSchema = {
       outputEl.value = unescaped;
       // 尝试解析反转义后的 JSON
       try {
-        const obj = JSON.parse(unescaped);
+        const obj = parseExact(unescaped);
         currentParsedObject = obj;
         renderTreeFromObject(obj);
       } catch (err) {}
@@ -1121,6 +1144,7 @@ const webAppSchema = {
   }
 
   function sortObjectKeys(obj) {
+    if (obj instanceof NumberToken) return obj;
     if (Array.isArray(obj)) {
       return obj.map(sortObjectKeys);
     } else if (obj !== null && typeof obj === 'object') {
@@ -1136,10 +1160,10 @@ const webAppSchema = {
     const raw = inputEl.value.trim();
     if (!raw) return;
     try {
-      const obj = JSON.parse(raw);
+      const obj = parseExact(raw);
       const sorted = sortObjectKeys(obj);
       currentParsedObject = sorted;
-      outputEl.value = JSON.stringify(sorted, null, 2);
+      outputEl.value = stringifyExact(sorted, 2);
       renderTreeFromObject(sorted);
       switchViewMode('tree');
       showStatus('✓ 已递归升序排序所有 Key', true);
@@ -1250,7 +1274,7 @@ const webAppSchema = {
   });
 
   document.getElementById('btn-copy-output')?.addEventListener('click', () => {
-    const textToCopy = outputEl.value || (currentParsedObject ? JSON.stringify(currentParsedObject, null, 2) : '');
+    const textToCopy = outputEl.value || (currentParsedObject ? stringifyExact(currentParsedObject, 2) : '');
     window.copyToClipboard(textToCopy, '已复制格式化 JSON 到剪贴板！');
   });
 

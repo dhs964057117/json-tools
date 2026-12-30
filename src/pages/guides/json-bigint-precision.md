@@ -2,7 +2,7 @@
 layout: ../../layouts/GuideLayout.astro
 title: 'JSON 大整数精度丢失排查：19 位雪花 ID 为什么尾数变成 00？'
 description: '复现 Java/Go 后端返回 64 位整型订单号在浏览器 JSON.parse 后尾数四舍五入的问题，给出前端定位方法与服务端字符串化方案。'
-updated: '2026-11-22'
+updated: '2026-12-27'
 toolIds: ['json-formatter', 'diff']
 ---
 
@@ -21,7 +21,7 @@ toolIds: ['json-formatter', 'diff']
 ## 如何用工具快速复现和排查
 
 1. 打开浏览器 DevTools 的 **Network → Response** 选项卡，直接查看未经过 `JSON.parse` 的原始响应文本（不要看 Preview 面板，因为 Preview 已经按 JS 数值解析过了）。
-2. 复制原始文本到 [JSON 格式化工具](/tools/json-formatter/) 进行格式化，同时对比原始数字与格式化后的尾数。
+2. 复制原始文本到 [JSON 格式化工具](/tools/json-formatter/) 。格式化、压缩和排序会保留数字原文，上例的末四位仍应为 `3456`。若已变成 `3500`，请先确认复制的是原始响应。
 3. 把原始响应和解析后的结果放到 [文本差异比对工具](/tools/diff/) 左右对照，能够一眼看出哪些字段的末两位被舍入成了 `00` 或邻近偶数。
 
 ## 各语言服务端推荐修复方式
